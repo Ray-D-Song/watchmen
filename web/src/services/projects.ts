@@ -26,6 +26,30 @@ export interface UpdateProjectRequest {
   status?: number
 }
 
+export interface ProjectKey {
+  id: number
+  projectId: number
+  name: string
+  key: string
+  status: number
+  description: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateProjectKeyRequest {
+  projectId: number
+  name: string
+  description?: string
+}
+
+export interface UpdateProjectKeyRequest {
+  id: number
+  name: string
+  description?: string
+  status: number
+}
+
 interface PaginationMeta {
   page: number
   pageSize: number
@@ -39,6 +63,17 @@ export interface ProjectListResponse {
 }
 
 export interface ProjectListParams {
+  current?: number
+  pageSize?: number
+}
+
+export interface ProjectKeyListResponse {
+  data: ProjectKey[]
+  pagination: PaginationMeta
+}
+
+export interface ProjectKeyListParams {
+  projectId: number
   current?: number
   pageSize?: number
 }
@@ -61,4 +96,20 @@ export const projectsService = {
 
   deleteProject: (id: number): Promise<Optional<{ message: string }>> =>
     http.delete(`/v1/project/${id}`, {}, { showSuccessMessage: true }),
+
+  listProjectKeys: (params: ProjectKeyListParams): Promise<Optional<ProjectKeyListResponse>> =>
+    http.post('/v1/project/key/list', {
+      projectId: params.projectId,
+      page: params.current ?? 1,
+      page_size: params.pageSize ?? 20
+    }),
+
+  createProjectKey: (data: CreateProjectKeyRequest): Promise<Optional<ProjectKey>> =>
+    http.post('/v1/project/key/create', data, {}, { showSuccessMessage: true }),
+
+  updateProjectKey: (data: UpdateProjectKeyRequest): Promise<Optional<ProjectKey>> =>
+    http.put('/v1/project/key/update', data, {}, { showSuccessMessage: true }),
+
+  deleteProjectKey: (id: number): Promise<Optional<{ message: string }>> =>
+    http.delete(`/v1/project/key/${id}`),
 }

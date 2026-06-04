@@ -21,21 +21,29 @@ func NewProjectHandler(svc *service.ProjectService) *ProjectHandler {
 
 func (h *ProjectHandler) RegisterRoutes(r chi.Router) {
 	r.Post("/list", h.handleList)
+	r.Post("/key/list", h.handleListKeys)
 	r.Get("/{id}", h.handleGet)
 	r.Post("/create", h.handleCreate)
+	r.Post("/key/create", h.handleCreateKey)
 	r.Put("/update", h.handleUpdate)
+	r.Put("/key/update", h.handleUpdateKey)
 	r.Delete("/{id}", h.handleDelete)
+	r.Delete("/key/{id}", h.handleDeleteKey)
 }
 
 func (h *ProjectHandler) RegisterReadRoutes(r chi.Router) {
 	r.Post("/list", h.handleList)
+	r.Post("/key/list", h.handleListKeys)
 	r.Get("/{id}", h.handleGet)
 }
 
 func (h *ProjectHandler) RegisterAdminRoutes(r chi.Router) {
 	r.Post("/create", h.handleCreate)
+	r.Post("/key/create", h.handleCreateKey)
 	r.Put("/update", h.handleUpdate)
+	r.Put("/key/update", h.handleUpdateKey)
 	r.Delete("/{id}", h.handleDelete)
+	r.Delete("/key/{id}", h.handleDeleteKey)
 }
 
 func (h *ProjectHandler) handleList(w http.ResponseWriter, r *http.Request) {
@@ -168,6 +176,115 @@ func (h *ProjectHandler) handleDelete(w http.ResponseWriter, r *http.Request) {
 	httpx.WriteJSON(w, http.StatusOK, map[string]string{"message": "project deleted successfully"})
 }
 
+func (h *ProjectHandler) handleListKeys(w http.ResponseWriter, r *http.Request) {
+	var req dto.ListProjectKeyReq
+	if err := httpx.BindJSON(r, &req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := httpx.ValidateStruct(&req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	keys, total, err := h.service.ListProjectKeys(r.Context(), req)
+	if err != nil {
+		if err == service.ErrProjectNotFound {
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list project keys"})
+		return
+	}
+
+	items := make([]dto.ProjectKeyResp, len(keys))
+	for i, key := range keys {
+		items[i] = toProjectKeyResp(key)
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, dto.ListProjectKeyResp{
+		PaginatedResponse: dto.PaginatedResponse[dto.ProjectKeyResp]{
+			Data: items,
+			Pagination: dto.PaginationMeta{
+				Page:       req.Page,
+				PageSize:   req.PageSize,
+				Total:      total,
+				TotalPages: req.CalculateTotalPages(total),
+			},
+		},
+	})
+}
+
+func (h *ProjectHandler) handleCreateKey(w http.ResponseWriter, r *http.Request) {
+	var req dto.CreateProjectKeyReq
+	if err := httpx.BindJSON(r, &req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := httpx.ValidateStruct(&req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	key, err := h.service.CreateProjectKey(r.Context(), req)
+	if err != nil {
+		if err == service.ErrProjectNotFound {
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create project key"})
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusCreated, toProjectKeyResp(key))
+}
+
+func (h *ProjectHandler) handleUpdateKey(w http.ResponseWriter, r *http.Request) {
+	var req dto.UpdateProjectKeyReq
+	if err := httpx.BindJSON(r, &req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := httpx.ValidateStruct(&req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	key, err := h.service.UpdateProjectKey(r.Context(), req)
+	if err != nil {
+		switch err {
+		case service.ErrProjectKeyNotFound:
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		case service.ErrInvalidKeyStatus:
+			httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		default:
+			httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update project key"})
+		}
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, toProjectKeyResp(key))
+}
+
+func (h *ProjectHandler) handleDeleteKey(w http.ResponseWriter, r *http.Request) {
+	id, err := parseIDParam(r)
+	if err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})
+		return
+	}
+
+	if err := h.service.DeleteProjectKey(r.Context(), id); err != nil {
+		if err == service.ErrProjectKeyNotFound {
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to delete project key"})
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, map[string]string{"message": "project key deleted successfully"})
+}
+
 func parseIDParam(r *http.Request) (uint, error) {
 	raw := chi.URLParam(r, "id")
 	n, err := strconv.ParseUint(raw, 10, 64)
@@ -189,5 +306,18 @@ func toProjectResp(p *model.Project) dto.ProjectResp {
 		LastUpdaterUserName: p.LastUpdaterUserName,
 		CreatedAt:           p.CreatedAt,
 		UpdatedAt:           p.UpdatedAt,
+	}
+}
+
+func toProjectKeyResp(key *model.ProjectKey) dto.ProjectKeyResp {
+	return dto.ProjectKeyResp{
+		ID:          key.ID,
+		ProjectID:   key.ProjectID,
+		Name:        key.Name,
+		Key:         key.Key,
+		Status:      key.Status,
+		Description: key.Description,
+		CreatedAt:   key.CreatedAt,
+		UpdatedAt:   key.UpdatedAt,
 	}
 }

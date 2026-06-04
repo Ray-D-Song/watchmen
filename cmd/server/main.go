@@ -30,6 +30,7 @@ func main() {
 			newSessionStore,
 			repo.NewUserRepository,
 			repo.NewProjectRepository,
+			repo.NewProjectKeyRepository,
 			service.NewAuthService,
 			service.NewUserService,
 			service.NewProjectService,

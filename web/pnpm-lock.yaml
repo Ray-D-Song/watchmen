@@ -47,6 +47,9 @@ importers:
       '@xyflow/react':
         specifier: ^12.8.4
         version: 12.11.0(@types/react-dom@18.3.7(@types/react@18.3.30))(@types/react@18.3.30)(immer@10.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      clipboard-polyfill:
+        specifier: ^4.1.1
+        version: 4.1.1
       dayjs:
         specifier: ^1.11.18
         version: 1.11.21
@@ -1659,6 +1662,9 @@ packages:
   cli-width@4.1.0:
     resolution: {integrity: sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ==}
     engines: {node: '>= 12'}
+
+  clipboard-polyfill@4.1.1:
+    resolution: {integrity: sha512-nbvNLrcX0zviek5QHLFRAaLrx8y/s8+RF2stH43tuS+kP5XlHMrcD0UGBWq43Hwp6WuuK7KefRMP56S45ibZkA==}
 
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
@@ -4947,6 +4953,8 @@ snapshots:
   classcat@5.0.5: {}
 
   cli-width@4.1.0: {}
+
+  clipboard-polyfill@4.1.1: {}
 
   cliui@8.0.1:
     dependencies:

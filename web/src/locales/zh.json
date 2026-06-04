@@ -127,6 +127,42 @@
         "keys": "后续将在这里管理项目接入密钥。",
         "data": "后续将在这里查看项目上报数据。",
         "settings": "后续将在这里配置项目设置。"
+      },
+      "keys": {
+        "create": "新增密钥",
+        "createTitle": "新增密钥",
+        "editTitle": "编辑密钥",
+        "deleteTitle": "确定要删除这个密钥吗？",
+        "deleteDescription": "删除后使用该密钥的 SDK 将无法继续上报数据。",
+        "showKey": "显示密钥",
+        "hideKey": "隐藏密钥",
+        "copyKey": "复制密钥",
+        "copySuccess": "密钥已复制",
+        "copyFailed": "复制密钥失败",
+        "emptyTitle": "暂无密钥",
+        "emptyDescription": "当前项目还没有接入密钥。",
+        "loadFailed": "获取密钥列表失败",
+        "createSuccess": "创建密钥成功",
+        "createFailed": "创建密钥失败",
+        "updateSuccess": "更新密钥成功",
+        "updateFailed": "更新密钥失败",
+        "deleteSuccess": "删除密钥成功",
+        "deleteFailed": "删除密钥失败",
+        "form": {
+          "name": "名称",
+          "namePlaceholder": "请输入密钥名称",
+          "description": "描述",
+          "descriptionPlaceholder": "请输入密钥描述",
+          "status": "状态"
+        },
+        "columns": {
+          "name": "名称",
+          "key": "密钥",
+          "status": "状态",
+          "description": "描述",
+          "createdAt": "创建时间",
+          "actions": "操作"
+        }
       }
     }
   }

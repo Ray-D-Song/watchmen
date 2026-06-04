@@ -9,7 +9,7 @@ import { FolderIcon, HouseIcon, UsersIcon } from '@phosphor-icons/react'
 
 const Login = lazy(() => import('./pages/login'))
 const User = lazy(() => import('./pages/admin/user'))
-const Project = lazy(() => import('./pages/project'))
+const Project = lazy(() => import('./pages/project/list'))
 const ProjectDetail = lazy(() => import('./pages/project/detail'))
 const Forbidden = lazy(() => import('./pages/403'))
 const NotFound = lazy(() => import('./pages/404'))

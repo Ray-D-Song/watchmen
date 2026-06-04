@@ -10,8 +10,8 @@ import { useAuth } from '@/hooks/use-auth'
 import { useMessage } from '@/contexts/feedback-context'
 import { useNavigate } from '@/hooks/use-navigate'
 import { formatDateTime } from '@/utils/date'
-import { ProjectDialogs } from './project-dialogs'
-import { defaultProjectForm, type ProjectFormState } from './project-form'
+import { ProjectDialogs } from '../project-dialogs'
+import { defaultProjectForm, type ProjectFormState } from '../project-form'
 
 function toCreateRequest(form: ProjectFormState): CreateProjectRequest {
   return {

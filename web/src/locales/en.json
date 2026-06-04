@@ -127,6 +127,42 @@
         "keys": "Project access keys will be managed here.",
         "data": "Project event data will be viewed here.",
         "settings": "Project settings will be configured here."
+      },
+      "keys": {
+        "create": "Create Key",
+        "createTitle": "Create Key",
+        "editTitle": "Edit Key",
+        "deleteTitle": "Confirm delete this key?",
+        "deleteDescription": "SDKs using this key will no longer be able to report data after deletion.",
+        "showKey": "Show key",
+        "hideKey": "Hide key",
+        "copyKey": "Copy key",
+        "copySuccess": "Key copied",
+        "copyFailed": "Failed to copy key",
+        "emptyTitle": "No keys",
+        "emptyDescription": "This project does not have any access keys yet.",
+        "loadFailed": "Failed to load key list",
+        "createSuccess": "Key created successfully",
+        "createFailed": "Failed to create key",
+        "updateSuccess": "Key updated successfully",
+        "updateFailed": "Failed to update key",
+        "deleteSuccess": "Key deleted successfully",
+        "deleteFailed": "Failed to delete key",
+        "form": {
+          "name": "Name",
+          "namePlaceholder": "Enter key name",
+          "description": "Description",
+          "descriptionPlaceholder": "Enter key description",
+          "status": "Status"
+        },
+        "columns": {
+          "name": "Name",
+          "key": "Key",
+          "status": "Status",
+          "description": "Description",
+          "createdAt": "Created At",
+          "actions": "Actions"
+        }
       }
     }
   }
