@@ -109,7 +109,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <div className="mx-auto w-full max-w-7xl px-5 py-6 md:px-8 md:py-8">
+        <div className="mx-auto w-full p-6">
           {children}
         </div>
       </main>
