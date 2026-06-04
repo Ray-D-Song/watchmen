@@ -111,6 +111,23 @@
     "confirm": {
       "deleteTitle": "Confirm delete this project?",
       "deleteDescription": "This action cannot be undone"
+    },
+    "detail": {
+      "title": "Project Detail",
+      "loading": "Loading project detail",
+      "invalidProject": "Invalid project ID",
+      "notFound": "Project not found",
+      "backToList": "Back to projects",
+      "tabs": {
+        "keys": "Keys",
+        "data": "Data",
+        "settings": "Settings"
+      },
+      "placeholders": {
+        "keys": "Project access keys will be managed here.",
+        "data": "Project event data will be viewed here.",
+        "settings": "Project settings will be configured here."
+      }
     }
   }
 }

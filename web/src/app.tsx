@@ -10,6 +10,7 @@ import { FolderIcon, HouseIcon, UsersIcon } from '@phosphor-icons/react'
 const Login = lazy(() => import('./pages/login'))
 const User = lazy(() => import('./pages/admin/user'))
 const Project = lazy(() => import('./pages/project'))
+const ProjectDetail = lazy(() => import('./pages/project/detail'))
 const Forbidden = lazy(() => import('./pages/403'))
 const NotFound = lazy(() => import('./pages/404'))
 const AdminDashboard = lazy(() => import('./pages/admin/dashboard'))
@@ -39,6 +40,14 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     meta: {
       title: '项目管理',
       icon: <FolderIcon size={18} />,
+    }
+  },
+  {
+    path: '/project/detail',
+    component: ProjectDetail,
+    meta: {
+      title: '项目详情',
+      showInSidebar: false,
     }
   },
 ], [

@@ -111,6 +111,23 @@
     "confirm": {
       "deleteTitle": "确定要删除该项目吗？",
       "deleteDescription": "删除后不可恢复"
+    },
+    "detail": {
+      "title": "项目详情",
+      "loading": "正在加载项目详情",
+      "invalidProject": "项目 ID 无效",
+      "notFound": "项目不存在",
+      "backToList": "返回项目列表",
+      "tabs": {
+        "keys": "密钥",
+        "data": "数据",
+        "settings": "设置"
+      },
+      "placeholders": {
+        "keys": "后续将在这里管理项目接入密钥。",
+        "data": "后续将在这里查看项目上报数据。",
+        "settings": "后续将在这里配置项目设置。"
+      }
     }
   }
 }
