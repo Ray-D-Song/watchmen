@@ -12,6 +12,7 @@ import (
 type ProjectKeyRepository interface {
 	Create(ctx context.Context, key *model.ProjectKey) error
 	FindByID(ctx context.Context, id uint) (*model.ProjectKey, error)
+	FindByKey(ctx context.Context, value string) (*model.ProjectKey, error)
 	ListByProjectID(ctx context.Context, projectID uint, offset, limit int) ([]*model.ProjectKey, int64, error)
 	Update(ctx context.Context, key *model.ProjectKey) error
 	Delete(ctx context.Context, id uint) error
@@ -32,6 +33,18 @@ func (r *projectKeyRepository) Create(ctx context.Context, key *model.ProjectKey
 func (r *projectKeyRepository) FindByID(ctx context.Context, id uint) (*model.ProjectKey, error) {
 	var key model.ProjectKey
 	err := r.db.WithContext(ctx).Where("id = ?", id).First(&key).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &key, nil
+}
+
+func (r *projectKeyRepository) FindByKey(ctx context.Context, value string) (*model.ProjectKey, error) {
+	var key model.ProjectKey
+	err := r.db.WithContext(ctx).Where("key = ?", value).First(&key).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}

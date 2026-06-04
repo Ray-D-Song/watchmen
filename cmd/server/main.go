@@ -31,12 +31,15 @@ func main() {
 			repo.NewUserRepository,
 			repo.NewProjectRepository,
 			repo.NewProjectKeyRepository,
+			repo.NewRecordRepository,
 			service.NewAuthService,
 			service.NewUserService,
 			service.NewProjectService,
+			service.NewEventService,
 			v1.NewAuthHandler,
 			v1.NewUserHanlder,
 			v1.NewProjectHandler,
+			v1.NewEventHandler,
 			cron.NewCron,
 		),
 		fx.Invoke(
@@ -73,6 +76,7 @@ func registerRoutes(
 	authHandler *v1.AuthHandler,
 	userHandler *v1.UserHandler,
 	projectHandler *v1.ProjectHandler,
+	eventHandler *v1.EventHandler,
 	sessionStore *store.SessionStore,
 	userRepo repo.UserRepository,
 	cfg *config.AppConfig,
@@ -82,6 +86,7 @@ func registerRoutes(
 		r.Route("/auth", func(r chi.Router) {
 			authHandler.RegisterRoutes(r, sessionStore, cfg.Session.Secret)
 		})
+		eventHandler.RegisterRoutes(r)
 
 		// Protected routes (require authentication)
 		r.Group(func(r chi.Router) {

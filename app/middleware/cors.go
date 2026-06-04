@@ -19,7 +19,7 @@ func CORS(frontendDomain string) func(http.Handler) http.Handler {
 				header.Set("Access-Control-Allow-Origin", origin)
 				header.Set("Access-Control-Allow-Credentials", "true")
 				header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-				header.Set("Access-Control-Allow-Headers", "Accept, Authorization, Content-Type, X-Requested-With")
+				header.Set("Access-Control-Allow-Headers", "Accept, Authorization, Content-Type, X-Requested-With, X-Watchmen-Key")
 				header.Set("Access-Control-Max-Age", "86400")
 				header.Add("Vary", "Origin")
 				header.Add("Vary", "Access-Control-Request-Method")

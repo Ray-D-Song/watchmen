@@ -65,7 +65,6 @@ export interface WatchmenEventInput {
 }
 
 export interface WatchmenEvent {
-  key: string
   payload: JsonObject
   context: JsonObject
   group: string[]
@@ -83,6 +82,7 @@ export interface WatchmenEvent {
 
 export interface WatchmenTransportRequest {
   url: string
+  key: string
   event?: WatchmenEvent
   events?: WatchmenEvent[]
   timeout?: number
@@ -115,12 +115,14 @@ export class Context<T extends JsonObject = JsonObject> {
 
 interface EventBatcherConfig {
   url: string
+  key: string
   options: WatchmenOptions
   transport: () => WatchmenTransport
 }
 
 class EventBatcher {
   private readonly url: string
+  private readonly key: string
   private readonly options: WatchmenOptions
   private readonly transport: () => WatchmenTransport
   private readonly queue: WatchmenEvent[] = []
@@ -130,6 +132,7 @@ class EventBatcher {
 
   constructor(config: EventBatcherConfig) {
     this.url = config.url
+    this.key = config.key
     this.options = config.options
     this.transport = config.transport
     this.bindLifecycleFlush()
@@ -156,6 +159,7 @@ class EventBatcher {
     const events = this.queue.splice(0, this.queue.length)
     const flushPromise = this.transport()({
       url: this.url,
+      key: this.key,
       events,
       timeout: this.options.timeout,
       useBeacon: this.options.useBeacon,
@@ -235,6 +239,7 @@ export class Watchmen {
     }
     this.batcher = batcher ?? new EventBatcher({
       url: buildIngestUrl(this.endpoint, this.options.ingestPath),
+      key: this.key,
       options: this.options,
       transport: () => this.options.transport ?? defaultTransport,
     })
@@ -269,6 +274,7 @@ export class Watchmen {
     const transport = this.options.transport ?? defaultTransport
     return transport({
       url: buildIngestUrl(this.endpoint, this.options.ingestPath),
+      key: this.key,
       event,
       timeout: this.options.timeout,
       useBeacon: this.options.useBeacon,
@@ -281,7 +287,6 @@ export class Watchmen {
 
   private async prepareEvent(payload: WatchmenEventInput): Promise<WatchmenEvent | null> {
     const event: WatchmenEvent = {
-      key: this.key,
       payload: stripUndefined(payload),
       context: resolveContext(this.context),
       group: [...this.group],
@@ -357,6 +362,7 @@ async function defaultTransport(request: WatchmenTransportRequest): Promise<Watc
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'X-Watchmen-Key': request.key,
       },
       body,
       keepalive: true,

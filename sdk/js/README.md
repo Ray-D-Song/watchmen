@@ -42,11 +42,12 @@ await userWm.send({
 
 `send()` posts JSON to `${endpoint}/api/v1/events` by default.
 
+The SDK key is sent with the `X-Watchmen-Key` request header.
+
 When `batchSend` is `false`, the SDK sends a single event:
 
 ```json
 {
-  "key": "xxx",
   "payload": {},
   "context": {},
   "group": ["user"],
