@@ -18,7 +18,8 @@ const wm = new Watchmen({
     // any json payload
     context: ctx,
     options: {
-        recordDuration: true
+        recordDuration: true,
+        batchSend: false // default true
     }
 })
 
@@ -39,7 +40,9 @@ await userWm.send({
 
 ## Event shape
 
-`send()` posts JSON to `${endpoint}/api/v1/events` by default:
+`send()` posts JSON to `${endpoint}/api/v1/events` by default.
+
+When `batchSend` is `false`, the SDK sends a single event:
 
 ```json
 {
@@ -59,6 +62,16 @@ await userWm.send({
   }
 }
 ```
+
+When `batchSend` is `true`, the SDK queues events and sends:
+
+```json
+{
+  "events": []
+}
+```
+
+Call `await wm.flush()` to send queued events immediately.
 
 ## Build
 

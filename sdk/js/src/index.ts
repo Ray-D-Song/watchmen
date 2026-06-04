@@ -16,6 +16,10 @@ export interface WatchmenOptions {
    */
   recordDuration?: boolean
   /**
+   * Queue events and send them in batches.
+   */
+  batchSend?: boolean
+  /**
    * Request path appended to endpoint for event ingestion.
    */
   ingestPath?: string
@@ -79,7 +83,8 @@ export interface WatchmenEvent {
 
 export interface WatchmenTransportRequest {
   url: string
-  event: WatchmenEvent
+  event?: WatchmenEvent
+  events?: WatchmenEvent[]
   timeout?: number
   useBeacon?: boolean
 }
@@ -87,6 +92,7 @@ export interface WatchmenTransportRequest {
 export interface WatchmenTransportResponse {
   ok: boolean
   status?: number
+  queued?: boolean
 }
 
 export type WatchmenTransport = (request: WatchmenTransportRequest) => Promise<WatchmenTransportResponse>
@@ -107,6 +113,99 @@ export class Context<T extends JsonObject = JsonObject> {
   }
 }
 
+interface EventBatcherConfig {
+  url: string
+  options: WatchmenOptions
+  transport: () => WatchmenTransport
+}
+
+class EventBatcher {
+  private readonly url: string
+  private readonly options: WatchmenOptions
+  private readonly transport: () => WatchmenTransport
+  private readonly queue: WatchmenEvent[] = []
+
+  private timer: ReturnType<typeof setTimeout> | undefined
+  private inFlight: Promise<WatchmenTransportResponse> | undefined
+
+  constructor(config: EventBatcherConfig) {
+    this.url = config.url
+    this.options = config.options
+    this.transport = config.transport
+    this.bindLifecycleFlush()
+  }
+
+  enqueue(event: WatchmenEvent): void {
+    this.queue.push(event)
+
+    if (this.queue.length >= BATCH_MAX_SIZE) {
+      void this.flush().catch(noop)
+      return
+    }
+
+    this.scheduleFlush()
+  }
+
+  flush(): Promise<WatchmenTransportResponse> {
+    this.clearTimer()
+
+    if (this.queue.length === 0) {
+      return this.inFlight ?? Promise.resolve({ ok: true })
+    }
+
+    const events = this.queue.splice(0, this.queue.length)
+    const flushPromise = this.transport()({
+      url: this.url,
+      events,
+      timeout: this.options.timeout,
+      useBeacon: this.options.useBeacon,
+    })
+
+    this.inFlight = flushPromise.finally(() => {
+      if (this.inFlight === flushPromise) {
+        this.inFlight = undefined
+      }
+      if (this.queue.length > 0) {
+        this.scheduleFlush()
+      }
+    })
+
+    return this.inFlight
+  }
+
+  private scheduleFlush(): void {
+    if (this.timer) return
+    this.timer = setTimeout(() => {
+      this.timer = undefined
+      void this.flush().catch(noop)
+    }, BATCH_FLUSH_INTERVAL_MS)
+  }
+
+  private clearTimer(): void {
+    if (!this.timer) return
+    clearTimeout(this.timer)
+    this.timer = undefined
+  }
+
+  private bindLifecycleFlush(): void {
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          void this.flush().catch(noop)
+        }
+      })
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      const flush = () => {
+        void this.flush().catch(noop)
+      }
+      window.addEventListener('pagehide', flush)
+      window.addEventListener('beforeunload', flush)
+    }
+  }
+}
+
 export class Watchmen {
   readonly key: string
   readonly endpoint: string
@@ -114,9 +213,13 @@ export class Watchmen {
   readonly group: string[]
 
   private readonly options: WatchmenOptions
+  private readonly batcher: EventBatcher
   private readonly startedAt: number
 
-  constructor(config: WatchmenConfig, group: string[] = []) {
+  constructor(config: WatchmenConfig)
+  /** @internal */
+  constructor(config: WatchmenConfig, group: string[], batcher: EventBatcher)
+  constructor(config: WatchmenConfig, group: string[] = [], batcher?: EventBatcher) {
     assertConfig(config)
 
     this.key = config.key
@@ -125,10 +228,16 @@ export class Watchmen {
     this.group = [...group]
     this.options = {
       ingestPath: '/api/v1/events',
+      batchSend: true,
       recordDuration: false,
       useBeacon: true,
       ...config.options,
     }
+    this.batcher = batcher ?? new EventBatcher({
+      url: buildIngestUrl(this.endpoint, this.options.ingestPath),
+      options: this.options,
+      transport: () => this.options.transport ?? defaultTransport,
+    })
     this.startedAt = now()
   }
 
@@ -142,6 +251,7 @@ export class Watchmen {
         options: this.options,
       },
       [...this.group, ...nextGroup],
+      this.batcher,
     )
   }
 
@@ -151,6 +261,11 @@ export class Watchmen {
       return { ok: true }
     }
 
+    if (this.options.batchSend) {
+      this.batcher.enqueue(event)
+      return { ok: true, queued: true }
+    }
+
     const transport = this.options.transport ?? defaultTransport
     return transport({
       url: buildIngestUrl(this.endpoint, this.options.ingestPath),
@@ -158,6 +273,10 @@ export class Watchmen {
       timeout: this.options.timeout,
       useBeacon: this.options.useBeacon,
     })
+  }
+
+  flush(): Promise<WatchmenTransportResponse> {
+    return this.batcher.flush()
   }
 
   private async prepareEvent(payload: WatchmenEventInput): Promise<WatchmenEvent | null> {
@@ -189,6 +308,8 @@ export class Watchmen {
 export default Watchmen
 
 const SDK_VERSION = '0.1.0'
+const BATCH_MAX_SIZE = 5
+const BATCH_FLUSH_INTERVAL_MS = 1000
 
 function assertConfig(config: WatchmenConfig): void {
   if (!config || typeof config !== 'object') {
@@ -216,7 +337,7 @@ function buildIngestUrl(endpoint: string, ingestPath = '/api/v1/events'): string
 }
 
 async function defaultTransport(request: WatchmenTransportRequest): Promise<WatchmenTransportResponse> {
-  const body = JSON.stringify(request.event)
+  const body = JSON.stringify(request.events ? { events: request.events } : request.event)
 
   if (request.useBeacon && canUseBeacon()) {
     const ok = navigator.sendBeacon(
@@ -343,3 +464,5 @@ function isJsonObjectLike(value: unknown): value is JsonObject | JsonArray {
 function isJsonObject(value: JsonValue): value is JsonObject {
   return !!value && typeof value === 'object' && !Array.isArray(value)
 }
+
+function noop(): void {}
