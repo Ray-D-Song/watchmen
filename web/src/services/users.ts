@@ -53,7 +53,7 @@ export const usersService = {
   getUsers: (params?: UsersListParams): Promise<Optional<UsersListResponse>> => {
     const searchParams = new URLSearchParams()
     if (params?.current) searchParams.append('page', params.current.toString())
-    if (params?.pageSize) searchParams.append('page_size', params.pageSize.toString())
+    if (params?.pageSize) searchParams.append('pageSize', params.pageSize.toString())
     if (params?.username) searchParams.append('username', params.username)
     if (params?.realname) searchParams.append('realname', params.realname)
     if (params?.email) searchParams.append('email', params.email)

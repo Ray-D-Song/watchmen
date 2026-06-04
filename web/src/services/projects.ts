@@ -82,7 +82,7 @@ export const projectsService = {
   listProjects: (params?: ProjectListParams): Promise<Optional<ProjectListResponse>> =>
     http.post('/v1/project/list', {
       page: params?.current ?? 1,
-      page_size: params?.pageSize ?? 20
+      pageSize: params?.pageSize ?? 20
     }),
 
   getProject: (id: number): Promise<Optional<Project>> =>
@@ -101,7 +101,7 @@ export const projectsService = {
     http.post('/v1/project/key/list', {
       projectId: params.projectId,
       page: params.current ?? 1,
-      page_size: params.pageSize ?? 20
+      pageSize: params.pageSize ?? 20
     }),
 
   createProjectKey: (data: CreateProjectKeyRequest): Promise<Optional<ProjectKey>> =>
