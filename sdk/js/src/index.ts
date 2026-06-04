@@ -1,7 +1,14 @@
+import { signal, trigger } from 'alien-signals'
+
 export type JsonPrimitive = string | number | boolean | null
 export type JsonValue = JsonPrimitive | JsonObject | JsonArray
 export type JsonObject = { [key: string]: JsonValue }
 export type JsonArray = JsonValue[]
+
+type AlienSignal<T> = {
+  (): T
+  (value: T): void
+}
 
 export interface WatchmenOptions {
   /**
@@ -42,7 +49,7 @@ export interface WatchmenConfig {
   /**
    * Global JSON context attached to every event.
    */
-  context?: JsonObject
+  context?: JsonObject | Context
   /**
    * SDK options.
    */
@@ -84,10 +91,26 @@ export interface WatchmenTransportResponse {
 
 export type WatchmenTransport = (request: WatchmenTransportRequest) => Promise<WatchmenTransportResponse>
 
+export class Context<T extends JsonObject = JsonObject> {
+  readonly value: T
+
+  private readonly source: AlienSignal<T>
+
+  constructor(value: T = {} as T) {
+    this.source = signal(value)
+    this.value = createReactiveObject(value, () => trigger(this.source)) as T
+  }
+
+  snapshot(): JsonObject {
+    this.source()
+    return cloneJsonObject(this.value)
+  }
+}
+
 export class Watchmen {
   readonly key: string
   readonly endpoint: string
-  readonly context: JsonObject
+  readonly context: JsonObject | Context
   readonly group: string[]
 
   private readonly options: WatchmenOptions
@@ -98,7 +121,7 @@ export class Watchmen {
 
     this.key = config.key
     this.endpoint = normalizeEndpoint(config.endpoint)
-    this.context = { ...(config.context ?? {}) }
+    this.context = config.context ?? {}
     this.group = [...group]
     this.options = {
       ingestPath: '/api/v1/events',
@@ -141,7 +164,7 @@ export class Watchmen {
     const event: WatchmenEvent = {
       key: this.key,
       payload: stripUndefined(payload),
-      context: { ...this.context },
+      context: resolveContext(this.context),
       group: [...this.group],
       timestamp: new Date().toISOString(),
       sdk: {
@@ -247,6 +270,10 @@ function now(): number {
     : Date.now()
 }
 
+function resolveContext(context: JsonObject | Context): JsonObject {
+  return context instanceof Context ? context.snapshot() : cloneJsonObject(context)
+}
+
 function stripUndefined(input: WatchmenEventInput): JsonObject {
   const output: JsonObject = {}
   for (const [key, value] of Object.entries(input)) {
@@ -255,4 +282,64 @@ function stripUndefined(input: WatchmenEventInput): JsonObject {
     }
   }
   return output
+}
+
+function cloneJsonObject(input: JsonObject): JsonObject {
+  const output: JsonObject = {}
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined) {
+      output[key] = cloneJsonValue(value)
+    }
+  }
+  return output
+}
+
+function cloneJsonValue(value: JsonValue): JsonValue {
+  if (Array.isArray(value)) {
+    return value.map(item => cloneJsonValue(item))
+  }
+  if (isJsonObject(value)) {
+    return cloneJsonObject(value)
+  }
+  return value
+}
+
+function createReactiveObject<T extends JsonObject | JsonArray>(input: T, notify: () => void): T {
+  for (const [key, value] of Object.entries(input)) {
+    if (isJsonObjectLike(value)) {
+      ;(input as Record<string, JsonValue>)[key] = createReactiveObject(value, notify) as JsonValue
+    }
+  }
+
+  return new Proxy(input, {
+    set(target, property, value) {
+      if (typeof property !== 'string') {
+        return Reflect.set(target, property, value)
+      }
+
+      const nextValue = isJsonObjectLike(value)
+        ? createReactiveObject(value, notify)
+        : value
+      const didSet = Reflect.set(target, property, nextValue)
+      if (didSet) {
+        notify()
+      }
+      return didSet
+    },
+    deleteProperty(target, property) {
+      const didDelete = Reflect.deleteProperty(target, property)
+      if (didDelete) {
+        notify()
+      }
+      return didDelete
+    },
+  }) as T
+}
+
+function isJsonObjectLike(value: unknown): value is JsonObject | JsonArray {
+  return !!value && typeof value === 'object'
+}
+
+function isJsonObject(value: JsonValue): value is JsonObject {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
 }

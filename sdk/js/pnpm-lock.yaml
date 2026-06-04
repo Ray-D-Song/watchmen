@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      alien-signals:
+        specifier: ^3.2.1
+        version: 3.2.1
     devDependencies:
       '@typescript/native-preview':
         specifier: 7.0.0-dev.20260603.1
@@ -61,6 +65,9 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
+  alien-signals@3.2.1:
+    resolution: {integrity: sha512-I8FjmltrfnDFoZedi5CG8DghVYNhzb/Ijluz7tCSJH0xpd0484Kowhbb1XDYOxfJpU1p5wnM2X54dA+IfGyD1g==}
+
 snapshots:
 
   '@typescript/native-preview-darwin-arm64@7.0.0-dev.20260603.1':
@@ -93,3 +100,5 @@ snapshots:
       '@typescript/native-preview-linux-x64': 7.0.0-dev.20260603.1
       '@typescript/native-preview-win32-arm64': 7.0.0-dev.20260603.1
       '@typescript/native-preview-win32-x64': 7.0.0-dev.20260603.1
+
+  alien-signals@3.2.1: {}

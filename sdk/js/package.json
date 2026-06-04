@@ -27,5 +27,8 @@
   "license": "MIT",
   "devDependencies": {
     "@typescript/native-preview": "7.0.0-dev.20260603.1"
+  },
+  "dependencies": {
+    "alien-signals": "^3.2.1"
   }
 }

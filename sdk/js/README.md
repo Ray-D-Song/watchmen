@@ -1,15 +1,22 @@
 ## Usage
-
 ```js
-import Watchmen from '@watchmen/js'
+import Watchmen, { Context } from '@watchmen/js'
+
+const ctx = new Context({
+    userId: 'xxxx',
+    userName: 'Ray-D-Song'
+})
+
+// The ctx is reactive(by alien-signals)
+// So you can change the value anytime
+
+ctx.value.userName = 'Jenny'
 
 const wm = new Watchmen({
     key: 'xxx',
     endpoint: 'https://watchmen.com',
     // any json payload
-    context: {
-        userId: 'xxxx'
-    },
+    context: ctx,
     options: {
         recordDuration: true
     }
