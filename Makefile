@@ -96,8 +96,8 @@ dev: ## Run both web and server in development mode (requires separate terminals
 	@echo "$(YELLOW)Note: This will run both servers. Press Ctrl+C to stop both.$(NC)"
 	@echo "$(GREEN)Starting development servers...$(NC)"
 	@trap 'kill 0' EXIT; \
-	(cd $(WEB_DIR) && bun run dev) & \
-	go run $(CMD_DIR)/main.go
+	go run $(CMD_DIR)/main.go & \
+	(cd $(WEB_DIR) && bun run dev)
 
 install: deps web-install ## Install all dependencies (Go + Web)
 	@echo "$(GREEN)All dependencies installed!$(NC)"
