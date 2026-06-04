@@ -14,4 +14,5 @@ type Project struct {
 	CreatedAt           time.Time    `json:"createdAt"`
 	UpdatedAt           time.Time    `json:"updatedAt"`
 	Keys                []ProjectKey `gorm:"foreignKey:ProjectID" json:"-"`
+	Records             []Record     `gorm:"foreignKey:ProjectID" json:"-"`
 }

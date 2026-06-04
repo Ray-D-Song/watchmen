@@ -18,4 +18,5 @@ type ProjectKey struct {
 	Description string    `gorm:"size:500" json:"description"`
 	CreatedAt   time.Time `json:"createdAt"`
 	UpdatedAt   time.Time `json:"updatedAt"`
+	Records     []Record  `gorm:"foreignKey:ProjectKeyID" json:"-"`
 }
