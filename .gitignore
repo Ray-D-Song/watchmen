@@ -20,7 +20,7 @@ vendor/
 
 # Binary output directory
 bin/
-dist/
+/dist/
 build/
 
 # IDE specific files
@@ -68,3 +68,5 @@ stats.html
 *.db
 
 /server
+
+dist

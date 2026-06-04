@@ -1,0 +1,31 @@
+{
+  "name": "@watchmen/js",
+  "version": "0.1.0",
+  "description": "JavaScript SDK for Watchmen application monitoring.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsgo -p tsconfig.json",
+    "type:check": "tsgo -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "watchmen",
+    "monitoring",
+    "sdk"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@typescript/native-preview": "7.0.0-dev.20260603.1"
+  }
+}
