@@ -9,6 +9,7 @@ import { Tabs } from '@cloudflare/kumo/components/tabs'
 import { useLocation } from 'preact-iso'
 import { useNavigate } from '@/hooks/use-navigate'
 import { projectsService, type Project } from '@/services/projects'
+import ProjectDataTable from './data'
 import ProjectKeyTable from './key'
 
 type ProjectDetailTab = 'keys' | 'data' | 'settings'
@@ -119,14 +120,12 @@ export default function ProjectDetailPage() {
       {activeTab === 'keys' && (
         <ProjectKeyTable projectId={project.id} />
       )}
-      {activeTab !== 'keys' && (
+      {activeTab === 'data' && (
+        <ProjectDataTable projectId={project.id} />
+      )}
+      {activeTab === 'settings' && (
         <LayerCard className="min-h-80 p-6">
-          {activeTab === 'data' && (
-            <Placeholder title={t('projects.detail.tabs.data')} description={t('projects.detail.placeholders.data')} />
-          )}
-          {activeTab === 'settings' && (
-            <Placeholder title={t('projects.detail.tabs.settings')} description={t('projects.detail.placeholders.settings')} />
-          )}
+          <Placeholder title={t('projects.detail.tabs.settings')} description={t('projects.detail.placeholders.settings')} />
         </LayerCard>
       )}
     </div>

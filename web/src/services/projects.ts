@@ -37,6 +37,26 @@ export interface ProjectKey {
   updatedAt: string
 }
 
+export interface ProjectRecord {
+  id: number
+  projectId: number
+  projectKeyId?: number | null
+  groupPath: string
+  groupText: string
+  eventAt: string
+  receivedAt: string
+  durationMs?: number | null
+  sdkName: string
+  sdkVersion: string
+  runtimeUrl: string
+  runtimeUserAgent: string
+  payloadText: string
+  contextText: string
+  runtimeText: string
+  createdAt: string
+  updatedAt: string
+}
+
 export interface CreateProjectKeyRequest {
   projectId: number
   name: string
@@ -78,6 +98,20 @@ export interface ProjectKeyListParams {
   pageSize?: number
 }
 
+export interface ProjectRecordListResponse {
+  data: ProjectRecord[]
+  pagination: PaginationMeta
+}
+
+export interface ProjectRecordListParams {
+  projectId: number
+  groupPath?: string
+  eventAtStart?: string
+  eventAtEnd?: string
+  current?: number
+  pageSize?: number
+}
+
 export const projectsService = {
   listProjects: (params?: ProjectListParams): Promise<Optional<ProjectListResponse>> =>
     http.post('/v1/project/list', {
@@ -112,4 +146,14 @@ export const projectsService = {
 
   deleteProjectKey: (id: number): Promise<Optional<{ message: string }>> =>
     http.delete(`/v1/project/key/${id}`),
+
+  listProjectRecords: (params: ProjectRecordListParams): Promise<Optional<ProjectRecordListResponse>> =>
+    http.post('/v1/project/record/list', {
+      projectId: params.projectId,
+      groupPath: params.groupPath,
+      eventAtStart: params.eventAtStart,
+      eventAtEnd: params.eventAtEnd,
+      page: params.current ?? 1,
+      pageSize: params.pageSize ?? 20
+    }),
 }

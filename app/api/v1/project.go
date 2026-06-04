@@ -22,6 +22,7 @@ func NewProjectHandler(svc *service.ProjectService) *ProjectHandler {
 func (h *ProjectHandler) RegisterRoutes(r chi.Router) {
 	r.Post("/list", h.handleList)
 	r.Post("/key/list", h.handleListKeys)
+	r.Post("/record/list", h.handleListRecords)
 	r.Get("/{id}", h.handleGet)
 	r.Post("/create", h.handleCreate)
 	r.Post("/key/create", h.handleCreateKey)
@@ -34,6 +35,7 @@ func (h *ProjectHandler) RegisterRoutes(r chi.Router) {
 func (h *ProjectHandler) RegisterReadRoutes(r chi.Router) {
 	r.Post("/list", h.handleList)
 	r.Post("/key/list", h.handleListKeys)
+	r.Post("/record/list", h.handleListRecords)
 	r.Get("/{id}", h.handleGet)
 }
 
@@ -215,6 +217,48 @@ func (h *ProjectHandler) handleListKeys(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+func (h *ProjectHandler) handleListRecords(w http.ResponseWriter, r *http.Request) {
+	var req dto.ListProjectRecordReq
+	if err := httpx.BindJSON(r, &req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := httpx.ValidateStruct(&req); err != nil {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	records, total, err := h.service.ListProjectRecords(r.Context(), req)
+	if err != nil {
+		switch err {
+		case service.ErrProjectNotFound:
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		case service.ErrInvalidRecordTime:
+			httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		default:
+			httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list project records"})
+		}
+		return
+	}
+
+	items := make([]dto.ProjectRecordResp, len(records))
+	for i, record := range records {
+		items[i] = toProjectRecordResp(record)
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, dto.ListProjectRecordResp{
+		PaginatedResponse: dto.PaginatedResponse[dto.ProjectRecordResp]{
+			Data: items,
+			Pagination: dto.PaginationMeta{
+				Page:       req.Page,
+				PageSize:   req.PageSize,
+				Total:      total,
+				TotalPages: req.CalculateTotalPages(total),
+			},
+		},
+	})
+}
+
 func (h *ProjectHandler) handleCreateKey(w http.ResponseWriter, r *http.Request) {
 	var req dto.CreateProjectKeyReq
 	if err := httpx.BindJSON(r, &req); err != nil {
@@ -319,5 +363,27 @@ func toProjectKeyResp(key *model.ProjectKey) dto.ProjectKeyResp {
 		Description: key.Description,
 		CreatedAt:   key.CreatedAt,
 		UpdatedAt:   key.UpdatedAt,
+	}
+}
+
+func toProjectRecordResp(record *model.Record) dto.ProjectRecordResp {
+	return dto.ProjectRecordResp{
+		ID:               record.ID,
+		ProjectID:        record.ProjectID,
+		ProjectKeyID:     record.ProjectKeyID,
+		GroupPath:        record.GroupPath,
+		GroupText:        record.GroupText,
+		EventAt:          record.EventAt,
+		ReceivedAt:       record.ReceivedAt,
+		DurationMS:       record.DurationMS,
+		SDKName:          record.SDKName,
+		SDKVersion:       record.SDKVersion,
+		RuntimeURL:       record.RuntimeURL,
+		RuntimeUserAgent: record.RuntimeUserAgent,
+		PayloadText:      record.PayloadText,
+		ContextText:      record.ContextText,
+		RuntimeText:      record.RuntimeText,
+		CreatedAt:        record.CreatedAt,
+		UpdatedAt:        record.UpdatedAt,
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/ray-d-song/watchmen/app/dto"
 	"github.com/ray-d-song/watchmen/app/model"
@@ -15,15 +16,17 @@ var (
 	ErrProjectNotFound    = errors.New("project not found")
 	ErrProjectKeyNotFound = errors.New("project key not found")
 	ErrInvalidKeyStatus   = errors.New("invalid project key status")
+	ErrInvalidRecordTime  = errors.New("invalid record time")
 )
 
 type ProjectService struct {
-	repo    repo.ProjectRepository
-	keyRepo repo.ProjectKeyRepository
+	repo       repo.ProjectRepository
+	keyRepo    repo.ProjectKeyRepository
+	recordRepo repo.RecordRepository
 }
 
-func NewProjectService(repo repo.ProjectRepository, keyRepo repo.ProjectKeyRepository) *ProjectService {
-	return &ProjectService{repo: repo, keyRepo: keyRepo}
+func NewProjectService(repo repo.ProjectRepository, keyRepo repo.ProjectKeyRepository, recordRepo repo.RecordRepository) *ProjectService {
+	return &ProjectService{repo: repo, keyRepo: keyRepo, recordRepo: recordRepo}
 }
 
 func (s *ProjectService) CreateProject(ctx context.Context, req dto.CreateProjectReq, creatorID uint, creatorName string) (*model.Project, error) {
@@ -163,6 +166,46 @@ func (s *ProjectService) DeleteProjectKey(ctx context.Context, id uint) error {
 		return fmt.Errorf("delete project key: %w", err)
 	}
 	return nil
+}
+
+func (s *ProjectService) ListProjectRecords(ctx context.Context, req dto.ListProjectRecordReq) ([]*model.Record, int64, error) {
+	project, err := s.repo.FindByID(ctx, req.ProjectID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("find project: %w", err)
+	}
+	if project == nil {
+		return nil, 0, ErrProjectNotFound
+	}
+
+	eventAtStart, err := parseOptionalRecordTime(req.EventAtStart)
+	if err != nil {
+		return nil, 0, ErrInvalidRecordTime
+	}
+	eventAtEnd, err := parseOptionalRecordTime(req.EventAtEnd)
+	if err != nil {
+		return nil, 0, ErrInvalidRecordTime
+	}
+
+	return s.recordRepo.ListByProjectID(ctx, repo.ListProjectRecordFilter{
+		ProjectID:    req.ProjectID,
+		GroupPath:    req.GroupPath,
+		EventAtStart: eventAtStart,
+		EventAtEnd:   eventAtEnd,
+		Offset:       req.GetOffset(),
+		Limit:        req.GetLimit(),
+	})
+}
+
+func parseOptionalRecordTime(value string) (*time.Time, error) {
+	if value == "" {
+		return nil, nil
+	}
+
+	parsed, err := time.Parse(time.RFC3339Nano, value)
+	if err != nil {
+		return nil, err
+	}
+	return &parsed, nil
 }
 
 func isValidProjectKeyStatus(status uint8) bool {

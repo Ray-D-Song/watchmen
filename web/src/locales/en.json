@@ -163,6 +163,37 @@
           "createdAt": "Created At",
           "actions": "Actions"
         }
+      },
+      "data": {
+        "loadFailed": "Failed to load records",
+        "emptyTitle": "No data",
+        "emptyDescription": "This project does not have any reported records yet.",
+        "view": "View",
+        "detailTitle": "Record Detail",
+        "close": "Close",
+        "filters": {
+          "groupPath": "Group",
+          "groupPathPlaceholder": "Enter group path",
+          "eventAtStart": "Start time",
+          "eventAtEnd": "End time",
+          "search": "Search",
+          "reset": "Reset"
+        },
+        "columns": {
+          "groupPath": "Group",
+          "eventAt": "Event Time",
+          "receivedAt": "Received Time",
+          "durationMs": "Duration",
+          "sdk": "SDK",
+          "runtimeUrl": "URL",
+          "actions": "Actions"
+        },
+        "detail": {
+          "payload": "Payload",
+          "context": "Context",
+          "runtime": "Runtime",
+          "group": "Group"
+        }
       }
     }
   }

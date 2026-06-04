@@ -163,6 +163,37 @@
           "createdAt": "创建时间",
           "actions": "操作"
         }
+      },
+      "data": {
+        "loadFailed": "获取记录列表失败",
+        "emptyTitle": "暂无数据",
+        "emptyDescription": "当前项目还没有上报记录。",
+        "view": "查看",
+        "detailTitle": "记录详情",
+        "close": "关闭",
+        "filters": {
+          "groupPath": "分组",
+          "groupPathPlaceholder": "请输入分组路径",
+          "eventAtStart": "开始时间",
+          "eventAtEnd": "结束时间",
+          "search": "查询",
+          "reset": "重置"
+        },
+        "columns": {
+          "groupPath": "分组",
+          "eventAt": "事件时间",
+          "receivedAt": "接收时间",
+          "durationMs": "耗时",
+          "sdk": "SDK",
+          "runtimeUrl": "URL",
+          "actions": "操作"
+        },
+        "detail": {
+          "payload": "Payload",
+          "context": "Context",
+          "runtime": "Runtime",
+          "group": "Group"
+        }
       }
     }
   }
