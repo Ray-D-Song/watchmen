@@ -179,6 +179,12 @@
           "search": "查询",
           "reset": "重置"
         },
+        "sort": {
+          "eventAt": {
+            "asc": "事件时间升序",
+            "desc": "事件时间降序"
+          }
+        },
         "columns": {
           "groupPath": "分组",
           "eventAt": "事件时间",

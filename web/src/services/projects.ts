@@ -108,6 +108,7 @@ export interface ProjectRecordListParams {
   groupPath?: string
   eventAtStart?: string
   eventAtEnd?: string
+  eventAtOrder?: 'asc' | 'desc'
   current?: number
   pageSize?: number
 }
@@ -153,6 +154,7 @@ export const projectsService = {
       groupPath: params.groupPath,
       eventAtStart: params.eventAtStart,
       eventAtEnd: params.eventAtEnd,
+      eventAtOrder: params.eventAtOrder,
       page: params.current ?? 1,
       pageSize: params.pageSize ?? 20
     }),

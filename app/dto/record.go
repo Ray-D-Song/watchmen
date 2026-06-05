@@ -8,6 +8,7 @@ type ListProjectRecordReq struct {
 	GroupPath    string `json:"groupPath"`
 	EventAtStart string `json:"eventAtStart"`
 	EventAtEnd   string `json:"eventAtEnd"`
+	EventAtOrder string `json:"eventAtOrder"`
 }
 
 type ProjectRecordResp struct {

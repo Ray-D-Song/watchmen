@@ -191,6 +191,7 @@ func (s *ProjectService) ListProjectRecords(ctx context.Context, req dto.ListPro
 		GroupPath:    req.GroupPath,
 		EventAtStart: eventAtStart,
 		EventAtEnd:   eventAtEnd,
+		EventAtOrder: req.EventAtOrder,
 		Offset:       req.GetOffset(),
 		Limit:        req.GetLimit(),
 	})

@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/ray-d-song/watchmen/app/infra/dbx"
@@ -19,6 +20,7 @@ type ListProjectRecordFilter struct {
 	GroupPath    string
 	EventAtStart *time.Time
 	EventAtEnd   *time.Time
+	EventAtOrder string
 	Offset       int
 	Limit        int
 }
@@ -43,7 +45,7 @@ func (r *recordRepository) ListByProjectID(ctx context.Context, filter ListProje
 
 	query := r.db.WithContext(ctx).Model(&model.Record{}).Where("project_id = ?", filter.ProjectID)
 	if filter.GroupPath != "" {
-		query = query.Where("group_path = ?", filter.GroupPath)
+		query = query.Where("group_path LIKE ? ESCAPE '\\'", "%"+escapeLike(filter.GroupPath)+"%")
 	}
 	if filter.EventAtStart != nil {
 		query = query.Where("event_at >= ?", *filter.EventAtStart)
@@ -56,13 +58,25 @@ func (r *recordRepository) ListByProjectID(ctx context.Context, filter ListProje
 		return nil, 0, err
 	}
 
+	eventAtOrder := "DESC"
+	if strings.EqualFold(filter.EventAtOrder, "asc") {
+		eventAtOrder = "ASC"
+	}
+
 	if err := query.
 		Scopes(dbx.Paginate(filter.Offset, filter.Limit)).
-		Order("event_at DESC").
+		Order("event_at " + eventAtOrder).
 		Order("id DESC").
 		Find(&records).Error; err != nil {
 		return nil, 0, err
 	}
 
 	return records, total, nil
+}
+
+func escapeLike(value string) string {
+	value = strings.ReplaceAll(value, `\`, `\\`)
+	value = strings.ReplaceAll(value, `%`, `\%`)
+	value = strings.ReplaceAll(value, `_`, `\_`)
+	return value
 }

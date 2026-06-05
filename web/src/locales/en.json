@@ -179,6 +179,12 @@
           "search": "Search",
           "reset": "Reset"
         },
+        "sort": {
+          "eventAt": {
+            "asc": "Event time ascending",
+            "desc": "Event time descending"
+          }
+        },
         "columns": {
           "groupPath": "Group",
           "eventAt": "Event Time",
