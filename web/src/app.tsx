@@ -22,7 +22,7 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     component: AdminSwitcher(AdminDashboard, MemberDashboard),
     meta: {
       title: '首页',
-      icon: <HouseIcon size={18} />
+      icon: HouseIcon
     }
   },
   {
@@ -30,7 +30,7 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     component: User,
     meta: {
       title: '用户管理',
-      icon: <UsersIcon size={18} />,
+      icon: UsersIcon,
       auth: 'admin'
     }
   },
@@ -39,7 +39,7 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     component: Project,
     meta: {
       title: '项目管理',
-      icon: <FolderIcon size={18} />,
+      icon: FolderIcon,
     }
   },
   {
