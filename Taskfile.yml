@@ -8,6 +8,11 @@ vars:
   SDK_JS_DIR: ./sdk/js
   PKG_MANAGER: pnpm
 
+env:
+  CGO_ENABLED: '1'
+  CC: zig cc
+  CXX: zig c++
+
 tasks:
   default:
     desc: List available tasks
