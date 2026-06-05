@@ -48,6 +48,7 @@ tasks:
 
   run:
     desc: Run the Go server in development mode
+    deps: [static:dev]
     env:
       DEBUG: 'true'
     cmds:
@@ -92,11 +93,12 @@ tasks:
     aliases: [web-install]
     dir: '{{.WEB_DIR}}'
     cmds:
-      - '{{.PKG_MANAGER}} install'
+      - '{{.PKG_MANAGER}} install --no-frozen-lockfile'
 
   web:dev:
     desc: Run the Vite development server
     aliases: [web-dev]
+    deps: [web:install]
     dir: '{{.WEB_DIR}}'
     cmds:
       - '{{.PKG_MANAGER}} run dev'
@@ -162,4 +164,12 @@ tasks:
       - cmd: powershell -NoProfile -ExecutionPolicy Bypass -Command "New-Item -ItemType Directory -Force -Path '{{.BUILD_DIR}}' | Out-Null"
         platforms: [windows]
       - cmd: mkdir -p {{.BUILD_DIR}}
+        platforms: [darwin, linux]
+
+  static:dev:
+    internal: true
+    cmds:
+      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -Command "New-Item -ItemType Directory -Force -Path 'app/infra/static/web-dist' | Out-Null; if (-not (Test-Path -LiteralPath 'app/infra/static/web-dist/index.html')) { Set-Content -LiteralPath 'app/infra/static/web-dist/index.html' -Value '<!doctype html><title>Watchmen Dev</title>' -NoNewline }"
+        platforms: [windows]
+      - cmd: mkdir -p app/infra/static/web-dist && test -f app/infra/static/web-dist/index.html || printf '<!doctype html><title>Watchmen Dev</title>' > app/infra/static/web-dist/index.html
         platforms: [darwin, linux]
