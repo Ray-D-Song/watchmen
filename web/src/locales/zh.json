@@ -170,6 +170,7 @@
         "emptyDescription": "当前项目还没有上报记录。",
         "view": "查看",
         "detailTitle": "记录详情",
+        "payloadTitle": "Payload",
         "close": "关闭",
         "filters": {
           "groupPath": "分组",

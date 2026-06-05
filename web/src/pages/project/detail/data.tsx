@@ -58,6 +58,7 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
   const [appliedFilters, setAppliedFilters] = useState<RecordFilters>(defaultFilters)
   const [eventAtOrder, setEventAtOrder] = useState<EventAtOrder>('desc')
   const [detailRecord, setDetailRecord] = useState<ProjectRecord | null>(null)
+  const [payloadRecord, setPayloadRecord] = useState<ProjectRecord | null>(null)
 
   const recordTable = useDataTable<ProjectRecord>({
     fetcher: useCallback(async ({ page, pageSize }) => {
@@ -115,9 +116,14 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
       render: (record) => {
         const preview = formatPayloadPreview(record.payloadText)
         return (
-          <span className="block max-w-96 truncate font-mono text-xs" title={preview}>
+          <button
+            type="button"
+            className="block max-w-96 truncate rounded px-1 py-0.5 text-left font-mono text-xs text-kumo-default hover:bg-kumo-tint focus:outline-none focus:ring-2 focus:ring-kumo-line"
+            title={preview}
+            onClick={() => setPayloadRecord(record)}
+          >
             {preview}
-          </span>
+          </button>
         )
       },
     },
@@ -215,6 +221,20 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
           </>
         )}
       />
+
+      <AppDialog
+        open={!!payloadRecord}
+        title={t('projects.detail.data.payloadTitle')}
+        confirmText={t('projects.detail.data.close')}
+        onOpenChange={(open) => !open && setPayloadRecord(null)}
+        onConfirm={() => setPayloadRecord(null)}
+      >
+        {payloadRecord && (
+          <ShikiProvider engine="javascript" languages={['json']}>
+            <JSONBlock title={t('projects.detail.data.detail.payload')} value={payloadRecord.payloadText} />
+          </ShikiProvider>
+        )}
+      </AppDialog>
 
       <AppDialog
         open={!!detailRecord}
