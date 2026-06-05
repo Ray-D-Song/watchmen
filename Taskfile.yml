@@ -163,6 +163,18 @@ tasks:
     cmds:
       - '{{.PKG_MANAGER}} run type:check'
 
+  sdk:js:test:
+    desc: Run JavaScript SDK tests
+    dir: '{{.SDK_JS_DIR}}'
+    cmds:
+      - '{{.PKG_MANAGER}} run test'
+
+  sdk:js:test:ingest:
+    desc: Run JavaScript SDK ingestion test
+    dir: '{{.SDK_JS_DIR}}'
+    cmds:
+      - '{{.PKG_MANAGER}} run test:ingest'
+
   build:dir:
     internal: true
     cmds:
