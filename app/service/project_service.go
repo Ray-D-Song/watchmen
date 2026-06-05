@@ -189,6 +189,7 @@ func (s *ProjectService) ListProjectRecords(ctx context.Context, req dto.ListPro
 	return s.recordRepo.ListByProjectID(ctx, repo.ListProjectRecordFilter{
 		ProjectID:    req.ProjectID,
 		GroupPath:    req.GroupPath,
+		Payload:      req.Payload,
 		EventAtStart: eventAtStart,
 		EventAtEnd:   eventAtEnd,
 		EventAtOrder: req.EventAtOrder,

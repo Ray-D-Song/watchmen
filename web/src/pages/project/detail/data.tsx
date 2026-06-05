@@ -17,6 +17,7 @@ interface ProjectDataTableProps {
 
 interface RecordFilters {
   groupPath: string
+  payload: string
   eventAtStart: string
   eventAtEnd: string
 }
@@ -25,6 +26,7 @@ type EventAtOrder = 'asc' | 'desc'
 
 const defaultFilters: RecordFilters = {
   groupPath: '',
+  payload: '',
   eventAtStart: '',
   eventAtEnd: '',
 }
@@ -45,6 +47,10 @@ function formatJSON(value: string) {
   }
 }
 
+function formatPayloadPreview(value: string) {
+  return formatJSON(value).replace(/\s+/g, ' ').trim() || '{}'
+}
+
 export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
   const { t } = useTranslation()
   const message = useMessage()
@@ -58,6 +64,7 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
       const response = await projectsService.listProjectRecords({
         projectId,
         groupPath: appliedFilters.groupPath || undefined,
+        payload: appliedFilters.payload || undefined,
         eventAtStart: toISODateTime(appliedFilters.eventAtStart),
         eventAtEnd: toISODateTime(appliedFilters.eventAtEnd),
         eventAtOrder,
@@ -103,6 +110,18 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
       render: (record) => record.groupPath || '-',
     },
     {
+      key: 'payload',
+      title: t('projects.detail.data.columns.payload'),
+      render: (record) => {
+        const preview = formatPayloadPreview(record.payloadText)
+        return (
+          <span className="block max-w-96 truncate font-mono text-xs" title={preview}>
+            {preview}
+          </span>
+        )
+      },
+    },
+    {
       key: 'eventAt',
       title: (
         <button
@@ -129,11 +148,6 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
       key: 'durationMs',
       title: t('projects.detail.data.columns.durationMs'),
       render: (record) => record.durationMs == null ? '-' : `${record.durationMs}ms`,
-    },
-    {
-      key: 'sdk',
-      title: t('projects.detail.data.columns.sdk'),
-      render: (record) => [record.sdkName, record.sdkVersion].filter(Boolean).join(' ') || '-',
     },
     {
       key: 'runtimeUrl',
@@ -171,6 +185,12 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
               value={filters.groupPath}
               placeholder={t('projects.detail.data.filters.groupPathPlaceholder')}
               onChange={(event) => setFilters(prev => ({ ...prev, groupPath: event.currentTarget.value }))}
+            />
+            <Input
+              label={t('projects.detail.data.filters.payload')}
+              value={filters.payload}
+              placeholder={t('projects.detail.data.filters.payloadPlaceholder')}
+              onChange={(event) => setFilters(prev => ({ ...prev, payload: event.currentTarget.value }))}
             />
             <Input
               type="datetime-local"

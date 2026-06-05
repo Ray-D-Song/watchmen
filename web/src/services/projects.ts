@@ -106,6 +106,7 @@ export interface ProjectRecordListResponse {
 export interface ProjectRecordListParams {
   projectId: number
   groupPath?: string
+  payload?: string
   eventAtStart?: string
   eventAtEnd?: string
   eventAtOrder?: 'asc' | 'desc'
@@ -152,6 +153,7 @@ export const projectsService = {
     http.post('/v1/project/record/list', {
       projectId: params.projectId,
       groupPath: params.groupPath,
+      payload: params.payload,
       eventAtStart: params.eventAtStart,
       eventAtEnd: params.eventAtEnd,
       eventAtOrder: params.eventAtOrder,

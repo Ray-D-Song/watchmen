@@ -174,6 +174,8 @@
         "filters": {
           "groupPath": "分组",
           "groupPathPlaceholder": "请输入分组路径",
+          "payload": "Payload",
+          "payloadPlaceholder": "请输入 Payload 关键词",
           "eventAtStart": "开始时间",
           "eventAtEnd": "结束时间",
           "search": "查询",
@@ -187,10 +189,10 @@
         },
         "columns": {
           "groupPath": "分组",
+          "payload": "Payload",
           "eventAt": "事件时间",
           "receivedAt": "接收时间",
           "durationMs": "耗时",
-          "sdk": "SDK",
           "runtimeUrl": "URL",
           "actions": "操作"
         },

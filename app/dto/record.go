@@ -6,6 +6,7 @@ type ListProjectRecordReq struct {
 	PaginationRequest
 	ProjectID    uint   `json:"projectId" binding:"required,min=1"`
 	GroupPath    string `json:"groupPath"`
+	Payload      string `json:"payload"`
 	EventAtStart string `json:"eventAtStart"`
 	EventAtEnd   string `json:"eventAtEnd"`
 	EventAtOrder string `json:"eventAtOrder"`

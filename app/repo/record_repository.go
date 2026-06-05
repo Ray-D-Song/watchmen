@@ -18,6 +18,7 @@ type RecordRepository interface {
 type ListProjectRecordFilter struct {
 	ProjectID    uint
 	GroupPath    string
+	Payload      string
 	EventAtStart *time.Time
 	EventAtEnd   *time.Time
 	EventAtOrder string
@@ -46,6 +47,9 @@ func (r *recordRepository) ListByProjectID(ctx context.Context, filter ListProje
 	query := r.db.WithContext(ctx).Model(&model.Record{}).Where("project_id = ?", filter.ProjectID)
 	if filter.GroupPath != "" {
 		query = query.Where("group_path LIKE ? ESCAPE '\\'", "%"+escapeLike(filter.GroupPath)+"%")
+	}
+	if filter.Payload != "" {
+		query = query.Where("payload_text LIKE ? ESCAPE '\\'", "%"+escapeLike(filter.Payload)+"%")
 	}
 	if filter.EventAtStart != nil {
 		query = query.Where("event_at >= ?", *filter.EventAtStart)
