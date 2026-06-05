@@ -1,0 +1,106 @@
+name: Release Linux x64
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-linux-x64-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build and release Linux x64
+    runs-on: ubuntu-latest
+
+    env:
+      CGO_ENABLED: '1'
+      GOOS: linux
+      GOARCH: amd64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set build metadata
+        id: meta
+        shell: bash
+        run: |
+          pushed_at='${{ github.event.repository.pushed_at }}'
+          head_commit_at='${{ github.event.head_commit.timestamp }}'
+
+          if [[ "$pushed_at" =~ ^[0-9]+$ ]]; then
+            push_time="$(date -u -d "@$pushed_at" +'%Y%m%dT%H%M%SZ')"
+          elif [[ -n "$head_commit_at" ]]; then
+            push_time="$(date -u -d "$head_commit_at" +'%Y%m%dT%H%M%SZ')"
+          else
+            push_time="$(date -u +'%Y%m%dT%H%M%SZ')"
+          fi
+
+          short_sha="${GITHUB_SHA::7}"
+          asset_base="watchmen-linux-x64-${push_time}-${short_sha}"
+          tag_name="build-${push_time}-${short_sha}"
+
+          {
+            echo "push_time=$push_time"
+            echo "short_sha=$short_sha"
+            echo "asset_base=$asset_base"
+            echo "tag_name=$tag_name"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        working-directory: web
+        run: pnpm run build
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Build server
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags="-s -w" -o "dist/${{ steps.meta.outputs.asset_base }}" ./cmd/server
+          chmod +x "dist/${{ steps.meta.outputs.asset_base }}"
+
+      - name: Package release asset
+        run: |
+          tar -czf "dist/${{ steps.meta.outputs.asset_base }}.tar.gz" -C dist "${{ steps.meta.outputs.asset_base }}"
+          sha256sum "dist/${{ steps.meta.outputs.asset_base }}.tar.gz" > "dist/${{ steps.meta.outputs.asset_base }}.tar.gz.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag_name }}" \
+            "dist/${{ steps.meta.outputs.asset_base }}.tar.gz" \
+            "dist/${{ steps.meta.outputs.asset_base }}.tar.gz.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Linux x64 ${{ steps.meta.outputs.push_time }}" \
+            --notes "Automated Linux x64 build for commit $GITHUB_SHA."
