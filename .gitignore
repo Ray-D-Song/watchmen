@@ -70,3 +70,5 @@ stats.html
 /server
 
 dist
+
+deploy.py

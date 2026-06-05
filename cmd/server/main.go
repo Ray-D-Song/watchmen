@@ -32,6 +32,7 @@ func main() {
 			repo.NewProjectRepository,
 			repo.NewProjectKeyRepository,
 			repo.NewRecordRepository,
+			repo.NewSessionRepository,
 			service.NewAuthService,
 			service.NewUserService,
 			service.NewProjectService,
@@ -63,12 +64,12 @@ func newRouter(cfg *config.AppConfig) chi.Router {
 	return r
 }
 
-func newSessionStore(cfg *config.AppConfig) *store.SessionStore {
+func newSessionStore(cfg *config.AppConfig, sessionRepo repo.SessionRepository) *store.SessionStore {
 	maxAge := time.Duration(cfg.Session.MaxAgeMS) * time.Millisecond
 	if maxAge <= 0 {
 		maxAge = 14 * 24 * time.Hour
 	}
-	return store.NewSessionStore(maxAge)
+	return store.NewSessionStore(sessionRepo, maxAge)
 }
 
 func registerRoutes(

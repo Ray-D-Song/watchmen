@@ -107,8 +107,8 @@ func (h *AuthHandler) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate random session ID and store in memory
-	sessionID, err := h.sessionStore.Create(user.ID)
+	// Generate random session ID and persist the session
+	sessionID, err := h.sessionStore.Create(r.Context(), user.ID)
 	if err != nil {
 		httpx.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create session"})
 		return
@@ -137,7 +137,7 @@ func (h *AuthHandler) handleLogout(w http.ResponseWriter, r *http.Request) {
 		// Verify and extract the original session ID
 		if sessionID, valid := h.verifySessionID(cookie.Value); valid {
 			// Delete session from store
-			h.sessionStore.Delete(sessionID)
+			_ = h.sessionStore.Delete(r.Context(), sessionID)
 		}
 	}
 

@@ -5,5 +5,5 @@ import "gorm.io/gorm"
 
 // AutoMigrate ensures required tables exist.
 func AutoMigrate(db *gorm.DB) error {
-	return db.AutoMigrate(&User{}, &Project{}, &ProjectKey{}, &Record{})
+	return db.AutoMigrate(&User{}, &Session{}, &Project{}, &ProjectKey{}, &Record{})
 }
