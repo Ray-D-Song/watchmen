@@ -1,0 +1,113 @@
+name: Release Linux amd64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-linux-amd64
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build and release Linux amd64
+    runs-on: ubuntu-latest
+
+    env:
+      CGO_ENABLED: '1'
+      GOOS: linux
+      GOARCH: amd64
+      BINARY_NAME: watchmen-linux-amd64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set build metadata
+        id: meta
+        shell: bash
+        run: |
+          trigger_time="$(date -u +'%Y%m%dT%H%M%SZ')"
+          archive_name="${BINARY_NAME}-${trigger_time}"
+          image_tag="${BINARY_NAME}-${trigger_time}"
+          image_name="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          {
+            echo "trigger_time=$trigger_time"
+            echo "archive_name=$archive_name"
+            echo "image_tag=$image_tag"
+            echo "image_name=$image_name"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.4.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        working-directory: web
+        run: pnpm run build
+
+      - name: Download Go dependencies
+        run: go mod download
+
+      - name: Build server
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags="-s -w" -o "dist/${BINARY_NAME}" ./cmd/server
+          chmod +x "dist/${BINARY_NAME}"
+
+      - name: Package release asset
+        run: |
+          tar -czf "dist/${{ steps.meta.outputs.archive_name }}.tar.gz" -C dist "${BINARY_NAME}"
+          sha256sum "dist/${{ steps.meta.outputs.archive_name }}.tar.gz" > "dist/${{ steps.meta.outputs.archive_name }}.tar.gz.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.archive_name }}" \
+            "dist/${{ steps.meta.outputs.archive_name }}.tar.gz" \
+            "dist/${{ steps.meta.outputs.archive_name }}.tar.gz.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Linux amd64 ${{ steps.meta.outputs.trigger_time }}" \
+            --notes "Manual Linux amd64 build for commit $GITHUB_SHA."
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_name }}:latest

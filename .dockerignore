@@ -1,0 +1,4 @@
+*
+!dist
+dist/*
+!dist/watchmen-linux-amd64
