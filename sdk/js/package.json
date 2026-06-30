@@ -1,5 +1,5 @@
 {
-  "name": "@watchmen/js",
+  "name": "watchmen-sdk",
   "version": "0.1.0",
   "description": "JavaScript SDK for Watchmen application monitoring.",
   "type": "module",
