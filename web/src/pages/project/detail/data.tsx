@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@cloudflare/kumo/components/button'
-import { Input } from '@cloudflare/kumo/components/input'
-import { CodeHighlighted, ShikiProvider } from '@cloudflare/kumo/code'
-import { ArrowDown, ArrowUp } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { FormField } from '@/components/ui/form-field'
+import { Input } from '@/components/ui/input'
 import { AppDialog } from '@/components/app-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { useMessage } from '@/contexts/feedback-context'
@@ -118,7 +118,7 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
         return (
           <button
             type="button"
-            className="block max-w-96 truncate rounded px-1 py-0.5 text-left font-mono text-xs text-kumo-default hover:bg-kumo-tint focus:outline-none focus:ring-2 focus:ring-kumo-line"
+            className="block max-w-96 truncate rounded px-1 py-0.5 text-left font-mono text-xs hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring"
             title={preview}
             onClick={() => setPayloadRecord(record)}
           >
@@ -132,15 +132,15 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
       title: (
         <button
           type="button"
-          className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-left font-medium text-kumo-default hover:bg-kumo-tint focus:outline-none focus:ring-2 focus:ring-kumo-line"
+          className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-left font-medium hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring"
           onClick={toggleEventAtOrder}
           aria-label={t(`projects.detail.data.sort.eventAt.${eventAtOrder}`)}
           title={t(`projects.detail.data.sort.eventAt.${eventAtOrder}`)}
         >
           <span>{t('projects.detail.data.columns.eventAt')}</span>
           {eventAtOrder === 'desc'
-            ? <ArrowDown size={14} aria-hidden="true" />
-            : <ArrowUp size={14} aria-hidden="true" />}
+            ? <ArrowDown className="size-3.5" aria-hidden="true" />
+            : <ArrowUp className="size-3.5" aria-hidden="true" />}
         </button>
       ),
       render: (record) => formatDateTime(record.eventAt),
@@ -186,35 +186,39 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
         emptyDescription={t('projects.detail.data.emptyDescription')}
         filters={(
           <>
-            <Input
-              label={t('projects.detail.data.filters.groupPath')}
-              value={filters.groupPath}
-              placeholder={t('projects.detail.data.filters.groupPathPlaceholder')}
-              onChange={(event) => setFilters(prev => ({ ...prev, groupPath: event.currentTarget.value }))}
-            />
-            <Input
-              label={t('projects.detail.data.filters.payload')}
-              value={filters.payload}
-              placeholder={t('projects.detail.data.filters.payloadPlaceholder')}
-              onChange={(event) => setFilters(prev => ({ ...prev, payload: event.currentTarget.value }))}
-            />
-            <Input
-              type="datetime-local"
-              label={t('projects.detail.data.filters.eventAtStart')}
-              value={filters.eventAtStart}
-              onChange={(event) => setFilters(prev => ({ ...prev, eventAtStart: event.currentTarget.value }))}
-            />
-            <Input
-              type="datetime-local"
-              label={t('projects.detail.data.filters.eventAtEnd')}
-              value={filters.eventAtEnd}
-              onChange={(event) => setFilters(prev => ({ ...prev, eventAtEnd: event.currentTarget.value }))}
-            />
+            <FormField label={t('projects.detail.data.filters.groupPath')}>
+              <Input
+                value={filters.groupPath}
+                placeholder={t('projects.detail.data.filters.groupPathPlaceholder')}
+                onChange={(event) => setFilters(prev => ({ ...prev, groupPath: event.currentTarget.value }))}
+              />
+            </FormField>
+            <FormField label={t('projects.detail.data.filters.payload')}>
+              <Input
+                value={filters.payload}
+                placeholder={t('projects.detail.data.filters.payloadPlaceholder')}
+                onChange={(event) => setFilters(prev => ({ ...prev, payload: event.currentTarget.value }))}
+              />
+            </FormField>
+            <FormField label={t('projects.detail.data.filters.eventAtStart')}>
+              <Input
+                type="datetime-local"
+                value={filters.eventAtStart}
+                onChange={(event) => setFilters(prev => ({ ...prev, eventAtStart: event.currentTarget.value }))}
+              />
+            </FormField>
+            <FormField label={t('projects.detail.data.filters.eventAtEnd')}>
+              <Input
+                type="datetime-local"
+                value={filters.eventAtEnd}
+                onChange={(event) => setFilters(prev => ({ ...prev, eventAtEnd: event.currentTarget.value }))}
+              />
+            </FormField>
             <div className="flex gap-2">
-              <Button type="button" variant="primary" onClick={applyFilters}>
+              <Button type="button" onClick={applyFilters}>
                 {t('projects.detail.data.filters.search')}
               </Button>
-              <Button type="button" variant="secondary" onClick={resetFilters}>
+              <Button type="button" variant="outline" onClick={resetFilters}>
                 {t('projects.detail.data.filters.reset')}
               </Button>
             </div>
@@ -230,9 +234,7 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
         onConfirm={() => setPayloadRecord(null)}
       >
         {payloadRecord && (
-          <ShikiProvider engine="javascript" languages={['json']}>
-            <JSONBlock title={t('projects.detail.data.detail.payload')} value={payloadRecord.payloadText} />
-          </ShikiProvider>
+          <JSONBlock title={t('projects.detail.data.detail.payload')} value={payloadRecord.payloadText} />
         )}
       </AppDialog>
 
@@ -244,14 +246,12 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
         onConfirm={() => setDetailRecord(null)}
       >
         {detailRecord && (
-          <ShikiProvider engine="javascript" languages={['json']}>
-            <div className="space-y-4">
-              <JSONBlock title={t('projects.detail.data.detail.payload')} value={detailRecord.payloadText} />
-              <JSONBlock title={t('projects.detail.data.detail.context')} value={detailRecord.contextText} />
-              <JSONBlock title={t('projects.detail.data.detail.runtime')} value={detailRecord.runtimeText} />
-              <JSONBlock title={t('projects.detail.data.detail.group')} value={detailRecord.groupText} />
-            </div>
-          </ShikiProvider>
+          <div className="space-y-4">
+            <JSONBlock title={t('projects.detail.data.detail.payload')} value={detailRecord.payloadText} />
+            <JSONBlock title={t('projects.detail.data.detail.context')} value={detailRecord.contextText} />
+            <JSONBlock title={t('projects.detail.data.detail.runtime')} value={detailRecord.runtimeText} />
+            <JSONBlock title={t('projects.detail.data.detail.group')} value={detailRecord.groupText} />
+          </div>
         )}
       </AppDialog>
     </>
@@ -261,15 +261,11 @@ export default function ProjectDataTable({ projectId }: ProjectDataTableProps) {
 function JSONBlock({ title, value }: { title: string; value: string }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-semibold text-kumo-default">{title}</h3>
-      <div className="max-h-60 overflow-auto">
-        <CodeHighlighted
-          code={formatJSON(value)}
-          lang="json"
-          showLineNumbers
-          showCopyButton
-          className="text-xs"
-        />
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <div className="max-h-60 overflow-auto rounded-lg border border-border bg-muted/30">
+        <pre className="overflow-x-auto p-3 font-mono text-xs whitespace-pre-wrap">
+          <code>{formatJSON(value)}</code>
+        </pre>
       </div>
     </section>
   )

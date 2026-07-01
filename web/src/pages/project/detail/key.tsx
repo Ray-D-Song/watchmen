@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writeText } from 'clipboard-polyfill'
-import { Badge } from '@cloudflare/kumo/components/badge'
-import { Button } from '@cloudflare/kumo/components/button'
-import { EyeIcon, EyeSlashIcon, PlusIcon } from '@phosphor-icons/react'
+import { Eye, EyeOff, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/ui/status-badge'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { useMessage } from '@/contexts/feedback-context'
 import { useDataTable } from '@/hooks/use-data-table'
@@ -158,7 +158,7 @@ export default function ProjectKeyTable({ projectId }: ProjectKeyTableProps) {
             {visible ? (
               <button
                 type="button"
-                className="min-w-0 flex-1 cursor-pointer truncate text-left font-mono text-sm text-kumo-default underline underline-offset-2"
+                className="min-w-0 flex-1 cursor-pointer truncate text-left font-mono text-sm underline underline-offset-2"
                 title={t('projects.detail.keys.copyKey')}
                 onClick={() => copyVisibleKey(record.key)}
               >
@@ -171,14 +171,14 @@ export default function ProjectKeyTable({ projectId }: ProjectKeyTableProps) {
             )}
             <Button
               type="button"
-              size="sm"
-              shape="square"
+              size="icon-sm"
               variant="ghost"
-              icon={visible ? <EyeSlashIcon size={14} /> : <EyeIcon size={14} />}
               aria-label={visible ? t('projects.detail.keys.hideKey') : t('projects.detail.keys.showKey')}
               title={visible ? t('projects.detail.keys.hideKey') : t('projects.detail.keys.showKey')}
               onClick={() => toggleKeyVisible(record.id)}
-            />
+            >
+              {visible ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+            </Button>
           </div>
         )
       },
@@ -187,9 +187,9 @@ export default function ProjectKeyTable({ projectId }: ProjectKeyTableProps) {
       key: 'status',
       title: t('projects.detail.keys.columns.status'),
       render: (record) => (
-        <Badge variant={record.status === 1 ? 'success' : 'error'} appearance="dot">
+        <StatusBadge variant={record.status === 1 ? 'success' : 'error'} dot>
           {record.status === 1 ? t('projects.status.enabled') : t('projects.status.disabled')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
@@ -210,7 +210,7 @@ export default function ProjectKeyTable({ projectId }: ProjectKeyTableProps) {
           <Button type="button" size="sm" variant="ghost" onClick={() => openEditKey(record)}>
             {t('projects.actions.edit')}
           </Button>
-          <Button type="button" size="sm" variant="secondary-destructive" onClick={() => openDeleteKey(record)}>
+          <Button type="button" size="sm" variant="destructive" onClick={() => openDeleteKey(record)}>
             {t('projects.actions.delete')}
           </Button>
         </div>
@@ -228,7 +228,8 @@ export default function ProjectKeyTable({ projectId }: ProjectKeyTableProps) {
         emptyTitle={t('projects.detail.keys.emptyTitle')}
         emptyDescription={t('projects.detail.keys.emptyDescription')}
         toolbar={(
-          <Button type="button" size="sm" variant="primary" icon={<PlusIcon size={14} />} onClick={openCreateKey}>
+          <Button type="button" size="sm" onClick={openCreateKey}>
+            <Plus className="size-3.5" />
             {t('projects.detail.keys.create')}
           </Button>
         )}

@@ -1,9 +1,33 @@
-import { Breadcrumbs } from '@cloudflare/kumo/components/breadcrumbs'
-import { Button } from '@cloudflare/kumo/components/button'
-import { DropdownMenu } from '@cloudflare/kumo/components/dropdown'
-import { Sidebar } from '@cloudflare/kumo/components/sidebar'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+} from '@/components/ui/sidebar'
 import { useLocation } from 'preact-iso'
-import { SignOutIcon, UserIcon } from '@phosphor-icons/react'
+import { LogOut, User } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useRouterContext } from '@/contexts/router-context'
 import ThemeSwitcher from '@/components/theme-switcher'
@@ -41,78 +65,85 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Sidebar.Provider defaultOpen collapsible="icon" className="h-svh min-h-svh bg-kumo-canvas">
-      <Sidebar className="h-svh min-h-svh">
-        <Sidebar.Header>
-          <div className="flex w-full items-center justify-center gap-2 px-0 py-2 group-not-data-[state=collapsed]/sidebar:justify-start group-not-data-[state=collapsed]/sidebar:px-2">
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2 px-2 py-2">
             <img src={GLOBAL_CONFIG.LOGO_LIGHT} alt="" className="size-8 rounded" />
-            <div className="hidden min-w-0 text-base font-semibold text-kumo-default group-not-data-[state=collapsed]/sidebar:block">
+            <span className="truncate text-base font-semibold group-data-[collapsible=icon]:hidden">
               {GLOBAL_CONFIG.SYSTEM_NAME_TEXT}
-            </div>
+            </span>
           </div>
-        </Sidebar.Header>
-        <Sidebar.Content className="min-h-0 flex-1">
-          <Sidebar.Group>
-            <Sidebar.GroupLabel>Workspace</Sidebar.GroupLabel>
-            <Sidebar.Menu>
-              {filteredNav.map(item => (
-                <Sidebar.MenuButton
-                  key={item.path}
-                  icon={item.icon}
-                  active={location.path === item.path}
-                  tooltip={item.title}
-                  onClick={() => navigate(item.path)}
-                >
-                  {item.title}
-                </Sidebar.MenuButton>
-              ))}
-            </Sidebar.Menu>
-          </Sidebar.Group>
-        </Sidebar.Content>
-        {/* <Sidebar.Footer>
-          <div className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-kumo-subtle">
-            <Sidebar.Trigger aria-label="Toggle sidebar" />
-            <span className="truncate px-2">© 2026</span>
-          </div>
-        </Sidebar.Footer> */}
-        <Sidebar.Rail aria-label="Toggle sidebar" />
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarMenu>
+              {filteredNav.map(item => {
+                const Icon = item.icon
+                return (
+                  <SidebarMenuItem key={item.path}>
+                    <SidebarMenuButton
+                      isActive={location.path === item.path}
+                      tooltip={item.title}
+                      onClick={() => navigate(item.path)}
+                    >
+                      {Icon ? <Icon /> : null}
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarRail />
       </Sidebar>
 
-      <main className="min-h-svh min-w-0 flex-1 bg-kumo-canvas">
-        <header className="sticky top-0 z-10 flex h-[58px] items-center justify-between gap-3 border-b border-kumo-line bg-kumo-canvas/90 px-5 backdrop-blur md:px-8">
-          <Breadcrumbs size="sm" className="min-w-0">
-            {shouldShowHomeLink ? <Breadcrumbs.Link href="/home">首页</Breadcrumbs.Link> : <></>}
-            {breadcrumbs.map((item, index) => (
-              <span key={item.path} className="contents">
-                {shouldShowHomeLink || index > 0 ? <Breadcrumbs.Separator /> : <></>}
-                {index === breadcrumbs.length - 1 ? (
-                  <Breadcrumbs.Current>{item.title}</Breadcrumbs.Current>
-                ) : (
-                  <Breadcrumbs.Link href={item.path}>{item.title}</Breadcrumbs.Link>
-                )}
-              </span>
-            ))}
-          </Breadcrumbs>
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
+          <Breadcrumb>
+            <BreadcrumbList>
+              {shouldShowHomeLink ? (
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="/home">首页</BreadcrumbLink>
+                </BreadcrumbItem>
+              ) : null}
+              {breadcrumbs.map((item, index) => (
+                <span key={item.path} className="contents">
+                  {shouldShowHomeLink || index > 0 ? (
+                    <BreadcrumbSeparator />
+                  ) : null}
+                  <BreadcrumbItem>
+                    {index === breadcrumbs.length - 1 ? (
+                      <BreadcrumbPage>{item.title}</BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink href={item.path}>{item.title}</BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </span>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeSwitcher />
             <LanguageSwitcher />
             <DropdownMenu>
-              <DropdownMenu.Trigger>
-                <Button type="button" shape="square" size="sm" icon={<UserIcon size={16} />} aria-label="User menu" />
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content>
-                <DropdownMenu.Item icon={<SignOutIcon size={16} />} onClick={handleLogout}>
+              <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="User menu" />}>
+                <User className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="size-4" />
                   Logout
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>
-        <div className="mx-auto w-full p-6">
-          {children}
-        </div>
-      </main>
-    </Sidebar.Provider>
+        <div className="mx-auto w-full p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

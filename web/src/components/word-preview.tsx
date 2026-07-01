@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Banner } from '@cloudflare/kumo/components/banner'
-import { Loader } from '@cloudflare/kumo/components/loader'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
 import { renderAsync } from 'docx-preview'
 import GLOBAL_CONFIG from '@/config'
 
@@ -25,7 +25,6 @@ export default function WordPreview({ fileId }: WordPreviewProps) {
       }
 
       try {
-        // Fetch file
         const response = await fetch(`${GLOBAL_CONFIG.BASE_URL}/file_attachments/${fileId}/download`, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
@@ -38,15 +37,12 @@ export default function WordPreview({ fileId }: WordPreviewProps) {
 
         const arrayBuffer = await response.arrayBuffer()
 
-        // Check file size (20MB)
         if (arrayBuffer.byteLength > 20 * 1024 * 1024) {
           throw new Error('Document too large for preview. Maximum supported size is 20MB.')
         }
 
-        // Clear container
         containerRef.current.innerHTML = ''
 
-        // Add timeout handling
         const renderPromise = renderAsync(arrayBuffer, containerRef.current, undefined, {
           className: 'docx-preview',
           inWrapper: false,
@@ -67,31 +63,29 @@ export default function WordPreview({ fileId }: WordPreviewProps) {
           }, 30000)
         })
 
-        // Use Promise.race to implement timeout mechanism
         await Promise.race([renderPromise, timeoutPromise])
 
-        // Check rendering result
         if (containerRef.current && containerRef.current.innerHTML.length === 0) {
           throw new Error('Word document rendered with empty content, document format may not be supported')
         }
 
         setLoading(false)
 
-      } catch (error) {
-        console.error('Word document preview failed:', error)
+      } catch (err) {
+        console.error('Word document preview failed:', err)
         setLoading(false)
 
         let errorMessage = 'Word document preview failed'
 
-        if (error instanceof Error) {
-          if (error.message.includes('too large')) {
+        if (err instanceof Error) {
+          if (err.message.includes('too large')) {
             errorMessage = 'Word document too large for browser preview. Please try a file smaller than 20MB.'
-          } else if (error.message.includes('Failed to fetch')) {
+          } else if (err.message.includes('Failed to fetch')) {
             errorMessage = 'Document download failed, please try again later'
-          } else if (error.message.includes('not supported') || error.message.includes('corrupted')) {
+          } else if (err.message.includes('not supported') || err.message.includes('corrupted')) {
             errorMessage = 'Word document format not supported or corrupted'
           } else {
-            errorMessage = `Word document preview failed: ${error.message}`
+            errorMessage = `Word document preview failed: ${err.message}`
           }
         }
 
@@ -103,24 +97,27 @@ export default function WordPreview({ fileId }: WordPreviewProps) {
   }, [fileId])
 
   return (
-    <div className="relative h-full overflow-auto bg-white p-4">
+    <div className="relative h-full overflow-auto bg-background p-4">
       {loading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-white/90 text-kumo-subtle">
-          <Loader size="lg" aria-label="Loading Word document" />
+        <div className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-background/90 text-muted-foreground">
+          <Spinner className="size-8" aria-label="Loading Word document" />
           <span>Loading Word document...</span>
         </div>
       )}
 
       {error && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white p-5">
-          <Banner variant="error" title="Preview Failed" description={error} />
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background p-5">
+          <Alert variant="destructive">
+            <AlertTitle>Preview Failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         </div>
       )}
 
       <div
         ref={containerRef}
         style={{
-          maxWidth: '21cm', // A4 width
+          maxWidth: '21cm',
           margin: '0 auto',
           minHeight: '400px',
           background: '#fff',

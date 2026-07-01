@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@cloudflare/kumo/components/badge'
-import { Button } from '@cloudflare/kumo/components/button'
-import { PlusIcon } from '@phosphor-icons/react'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/ui/status-badge'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { useDataTable } from '@/hooks/use-data-table'
 import { projectsService, type Project, type CreateProjectRequest, type UpdateProjectRequest } from '@/services/projects'
@@ -131,9 +131,9 @@ export default function ProjectPage() {
       key: 'status',
       title: t('projects.columns.status'),
       render: (record) => (
-        <Badge variant={record.status === 1 ? 'success' : 'error'} appearance="dot">
+        <StatusBadge variant={record.status === 1 ? 'success' : 'error'} dot>
           {record.status === 1 ? t('projects.status.enabled') : t('projects.status.disabled')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
@@ -169,7 +169,7 @@ export default function ProjectPage() {
               <Button type="button" size="sm" variant="ghost" onClick={() => openEditModal(record)}>
                 {t('projects.actions.edit')}
               </Button>
-              <Button type="button" size="sm" variant="secondary-destructive" onClick={() => setDeleteProject(record)}>
+              <Button type="button" size="sm" variant="destructive" onClick={() => setDeleteProject(record)}>
                 {t('projects.actions.delete')}
               </Button>
             </>
@@ -187,7 +187,8 @@ export default function ProjectPage() {
         table={projectTable}
         rowKey={(record) => record.id}
         toolbar={isAdmin() && (
-          <Button type="button" size="sm" variant="primary" icon={<PlusIcon size={14} />} onClick={openCreateModal}>
+          <Button type="button" size="sm" onClick={openCreateModal}>
+            <Plus className="size-3.5" />
             {t('projects.createProject')}
           </Button>
         )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Banner } from '@cloudflare/kumo/components/banner'
-import { Loader } from '@cloudflare/kumo/components/loader'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Spinner } from '@/components/ui/spinner'
 import GLOBAL_CONFIG from '@/config'
 
 interface ImagePreviewProps {
@@ -72,23 +72,33 @@ export default function ImagePreview({ fileId, fileName }: ImagePreviewProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-96 items-center justify-center gap-3 text-kumo-subtle">
-        <Loader size="lg" aria-label="Loading image" />
+      <div className="flex min-h-96 items-center justify-center gap-3 text-muted-foreground">
+        <Spinner className="size-8" aria-label="Loading image" />
         <span>Loading image...</span>
       </div>
     )
   }
 
   if (error) {
-    return <Banner variant="error" title="Preview Failed" description={error} />
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Preview Failed</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )
   }
 
   if (!imageUrl) {
-    return <Banner title="Image Unavailable" description="Unable to load image content" />
+    return (
+      <Alert>
+        <AlertTitle>Image Unavailable</AlertTitle>
+        <AlertDescription>Unable to load image content</AlertDescription>
+      </Alert>
+    )
   }
 
   return (
-    <div className="flex min-h-96 items-center justify-center bg-kumo-tint p-4">
+    <div className="flex min-h-96 items-center justify-center bg-muted/40 p-4">
       <img
         src={imageUrl}
         alt={fileName}

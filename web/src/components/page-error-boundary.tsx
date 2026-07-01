@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { type ComponentType, type ErrorInfo, type ReactNode } from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-import { Button } from '@cloudflare/kumo/components/button'
-import { LayerCard } from '@cloudflare/kumo/components/layer-card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@/hooks/use-navigate'
 
@@ -29,43 +29,43 @@ function DefaultPageErrorFallback({ error, resetErrorBoundary, pageName }: PageE
   const isDev = import.meta.env.DEV
 
   return (
-    <LayerCard className="mx-auto max-w-4xl p-6">
-      <div className="space-y-5 text-center">
+    <Card className="mx-auto max-w-4xl">
+      <CardContent className="space-y-5 pt-6 text-center">
         <div className="space-y-2">
-          <div className="text-4xl font-semibold text-kumo-warning">!</div>
-          <h1 className="text-2xl font-semibold text-kumo-default">{t('error.page.title')}</h1>
-          <p className="text-kumo-subtle">
+          <div className="text-4xl font-semibold text-amber-500">!</div>
+          <h1 className="text-2xl font-semibold">{t('error.page.title')}</h1>
+          <p className="text-muted-foreground">
             {pageName
               ? t('error.page.subtitleWithPage', { pageName })
               : t('error.page.subtitle')}
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" variant="primary" onClick={resetErrorBoundary}>
+          <Button type="button" onClick={resetErrorBoundary}>
             {t('error.page.retry')}
           </Button>
-          <Button type="button" onClick={() => navigate(-1)}>
+          <Button type="button" variant="outline" onClick={() => navigate(-1)}>
             {t('error.page.goBack')}
           </Button>
-          <Button type="button" onClick={() => window.location.reload()}>
+          <Button type="button" variant="outline" onClick={() => window.location.reload()}>
             {t('error.page.reload')}
           </Button>
         </div>
         {isDev && (
-          <div className="space-y-3 rounded-lg border border-kumo-danger/30 bg-kumo-danger/5 p-4 text-left">
+          <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-left">
             <div>
-              <div className="text-sm font-semibold text-kumo-danger">Debug Info</div>
-              <code className="text-sm text-kumo-danger">{normalizedError.message}</code>
+              <div className="text-sm font-semibold text-destructive">Debug Info</div>
+              <code className="text-sm text-destructive">{normalizedError.message}</code>
             </div>
             {normalizedError.stack && (
-              <pre className="max-h-60 overflow-auto rounded bg-kumo-base p-3 text-xs text-kumo-default">
+              <pre className="max-h-60 overflow-auto rounded bg-background p-3 text-xs">
                 {normalizedError.stack}
               </pre>
             )}
           </div>
         )}
-      </div>
-    </LayerCard>
+      </CardContent>
+    </Card>
   )
 }
 

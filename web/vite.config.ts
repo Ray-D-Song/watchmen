@@ -40,8 +40,11 @@ export default defineConfig({
           if (id.includes('node_modules/preact')) {
             return 'vendor-preact'
           }
-          if (id.includes('node_modules/@cloudflare/kumo') || id.includes('node_modules/@base-ui')) {
-            return 'vendor-kumo'
+          if (id.includes('node_modules/@base-ui')) {
+            return 'vendor-ui'
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'vendor-icons'
           }
           if (id.includes('node_modules/luckysheet') || id.includes('node_modules/luckyexcel')) {
             return 'vendor-luckysheet'
@@ -57,9 +60,6 @@ export default defineConfig({
           }
           if (id.includes('node_modules/@tanstack/react-query')) {
             return 'vendor-query'
-          }
-          if (id.includes('node_modules/@phosphor-icons')) {
-            return 'vendor-icons'
           }
           if (id.includes('node_modules')) {
             return 'vendor-common'

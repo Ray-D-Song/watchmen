@@ -1,6 +1,6 @@
+import { Spinner } from '@/components/ui/spinner'
 import { useEffect, type ReactNode } from 'react'
 import { useLocation } from 'preact-iso'
-import { Loader } from '@cloudflare/kumo/components/loader'
 import { useAuth } from '@/hooks/use-auth'
 
 export interface GuardConfig {
@@ -25,9 +25,9 @@ const defaultConfig: GuardConfig = {
   requireAllPermissions: true,
   fallback: (
     <div className="flex min-h-52 items-center justify-center">
-      <Loader size="lg" aria-label="Checking authentication" />
+      <Spinner className="size-8" />
     </div>
-  )
+  ),
 }
 
 function Redirect({ to, replace }: { to: string; replace?: boolean }) {
@@ -46,7 +46,7 @@ export default function GuardRoute({ children, config = {} }: GuardRouteProps) {
     isAuthenticated,
     hasAnyRole,
     hasAllPermissions,
-    hasAnyPermission
+    hasAnyPermission,
   } = useAuth()
 
   const guardConfig = { ...defaultConfig, ...config }
@@ -105,7 +105,7 @@ export function RoleGuard({ children, roles }: { children: ReactNode; roles: str
 export function PermissionGuard({
   children,
   permissions,
-  requireAll = true
+  requireAll = true,
 }: {
   children: ReactNode
   permissions: string[]

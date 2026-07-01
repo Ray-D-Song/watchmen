@@ -1,5 +1,5 @@
-import { Button } from '@cloudflare/kumo/components/button'
-import { LayerCard } from '@cloudflare/kumo/components/layer-card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@/hooks/use-navigate'
 
@@ -8,23 +8,23 @@ export default function NotFound() {
   const { t } = useTranslation()
 
   return (
-    <div className="flex min-h-[calc(100svh-154px)] items-center justify-center bg-kumo-base p-6">
-      <LayerCard className="w-full max-w-lg p-6 text-center">
-        <div className="space-y-5">
+    <div className="flex min-h-[calc(100svh-154px)] items-center justify-center bg-background p-6">
+      <Card className="w-full max-w-lg">
+        <CardContent className="space-y-5 pt-6 text-center">
           <div className="space-y-2">
-            <h1 className="text-5xl font-semibold text-kumo-info">{t('error.404.title')}</h1>
-            <p className="text-kumo-subtle">{t('error.404.subtitle')}</p>
+            <h1 className="text-5xl font-semibold text-sky-500">{t('error.404.title')}</h1>
+            <p className="text-muted-foreground">{t('error.404.subtitle')}</p>
           </div>
           <div className="flex justify-center gap-2">
-            <Button type="button" variant="primary" onClick={() => navigate('/home')}>
+            <Button type="button" onClick={() => navigate('/home')}>
               {t('error.404.goHome')}
             </Button>
-            <Button type="button" onClick={() => navigate(-1)}>
+            <Button type="button" variant="outline" onClick={() => navigate(-1)}>
               {t('error.404.goBack')}
             </Button>
           </div>
-        </div>
-      </LayerCard>
+        </CardContent>
+      </Card>
     </div>
   )
 }

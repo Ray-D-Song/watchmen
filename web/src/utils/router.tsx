@@ -1,12 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Route, Router, useLocation } from 'preact-iso'
-import type { SidebarMenuButtonProps } from '@cloudflare/kumo/components/sidebar'
-import MainLayout from '@/components/main-layout'
-import PageErrorBoundary from '@/components/page-error-boundary'
-import GuardRoute, { AuthGuard } from '@/components/guard-route'
-import { useEffect, type ComponentType, type ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 
-type NavIcon = NonNullable<SidebarMenuButtonProps['icon']>
+type NavIcon = LucideIcon
 
 function PageErrorBoundaryWrapper({ children, pageName }: { children: ReactNode; pageName: string }) {
   return (

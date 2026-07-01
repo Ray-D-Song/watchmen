@@ -1,5 +1,5 @@
-import { Button } from '@cloudflare/kumo/components/button'
-import { ArrowLeftIcon } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { ArrowLeft } from 'lucide-react'
 import { type ComponentType } from 'react'
 import { useNavigate } from '@/hooks/use-navigate'
 
@@ -12,9 +12,9 @@ export default function SubPageWrapper<T extends JSX.IntrinsicAttributes = objec
         <Button
           type="button"
           variant="ghost"
-          icon={<ArrowLeftIcon size={16} />}
           onClick={() => navigate(-1)}
         >
+          <ArrowLeft className="size-4" />
           Back
         </Button>
         <Component {...props} />

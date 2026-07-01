@@ -1,5 +1,10 @@
-import { Button } from '@cloudflare/kumo/components/button'
-import { DropdownMenu } from '@cloudflare/kumo/components/dropdown'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useTranslation } from 'react-i18next'
 
 export default function LanguageSwitcher() {
@@ -13,19 +18,17 @@ export default function LanguageSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenu.Trigger>
-        <Button type="button" size="sm" variant="secondary">
-          {currentLanguage}
-        </Button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Content>
-        <DropdownMenu.Item selected={i18n.language !== 'zh'} onClick={() => changeLanguage('en')}>
+      <DropdownMenuTrigger render={<Button type="button" size="sm" variant="outline" />}>
+        {currentLanguage}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => changeLanguage('en')}>
           English
-        </DropdownMenu.Item>
-        <DropdownMenu.Item selected={i18n.language === 'zh'} onClick={() => changeLanguage('zh')}>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => changeLanguage('zh')}>
           中文
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
     </DropdownMenu>
   )
 }

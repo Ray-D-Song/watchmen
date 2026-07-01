@@ -1,11 +1,10 @@
 import { lazy, LocationProvider } from 'preact-iso'
-import { Toasty } from '@cloudflare/kumo/components/toast'
+import { FolderOpen, Home, Users } from 'lucide-react'
 import { RouterProvider } from './contexts/router-context'
 import { defineRouter } from './utils/router'
-import { FeedbackProvider, appToastManager } from './contexts/feedback-context'
+import { FeedbackProvider } from './contexts/feedback-context'
 import GlobalErrorBoundary from './components/global-error-boundary'
 import AdminSwitcher from './components/admin-switcher'
-import { FolderIcon, HouseIcon, UsersIcon } from '@phosphor-icons/react'
 
 const Login = lazy(() => import('./pages/login'))
 const User = lazy(() => import('./pages/admin/user'))
@@ -22,25 +21,25 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     component: AdminSwitcher(AdminDashboard, MemberDashboard),
     meta: {
       title: '首页',
-      icon: HouseIcon
-    }
+      icon: Home,
+    },
   },
   {
     path: '/admin/user',
     component: User,
     meta: {
       title: '用户管理',
-      icon: UsersIcon,
-      auth: 'admin'
-    }
+      icon: Users,
+      auth: 'admin',
+    },
   },
   {
     path: '/project',
     component: Project,
     meta: {
       title: '项目管理',
-      icon: FolderIcon,
-    }
+      icon: FolderOpen,
+    },
   },
   {
     path: '/project/detail',
@@ -48,7 +47,7 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
     meta: {
       title: '项目详情',
       showInSidebar: false,
-    }
+    },
   },
 ], [
   {
@@ -66,21 +65,19 @@ const { AppRoutes, getBreadcrumbs, getMetaByPath, navRoute } = defineRouter([
   {
     default: true,
     component: NotFound,
-  }
+  },
 ])
 
 export default function App() {
   return (
     <GlobalErrorBoundary>
-      <Toasty toastManager={appToastManager}>
-        <LocationProvider>
-          <FeedbackProvider>
-            <RouterProvider value={{ getBreadcrumbs, getMetaByPath, navRoute }}>
-              <AppRoutes />
-            </RouterProvider>
-          </FeedbackProvider>
-        </LocationProvider>
-      </Toasty>
+      <LocationProvider>
+        <FeedbackProvider>
+          <RouterProvider value={{ getBreadcrumbs, getMetaByPath, navRoute }}>
+            <AppRoutes />
+          </RouterProvider>
+        </FeedbackProvider>
+      </LocationProvider>
     </GlobalErrorBoundary>
   )
 }

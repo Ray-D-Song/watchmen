@@ -187,7 +187,10 @@ export async function fetcher<T>(
       console.error(lastError)
 
       if (isAuthNavigationError(lastError)) {
-        redirectForAuthError(lastError)
+        const shouldRedirect = !(options.hideErrorMessage && lastError instanceof Errors.Unauthorized)
+        if (shouldRedirect) {
+          redirectForAuthError(lastError)
+        }
         throw lastError
       }
 

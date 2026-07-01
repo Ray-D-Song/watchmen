@@ -1,11 +1,18 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@cloudflare/kumo/components/badge'
-import { Button } from '@cloudflare/kumo/components/button'
-import { Input } from '@cloudflare/kumo/components/input'
-import { Select } from '@cloudflare/kumo/components/select'
-import { SensitiveInput } from '@cloudflare/kumo/components/sensitive-input'
-import { PlusIcon } from '@phosphor-icons/react'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { FormField } from '@/components/ui/form-field'
+import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { StatusBadge } from '@/components/ui/status-badge'
 import { AppDialog } from '@/components/app-dialog'
 import { DataFormDialog } from '@/components/data-form-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
@@ -115,18 +122,18 @@ export default function UserPage() {
       key: 'role',
       title: t('users.columns.role'),
       render: (record) => (
-        <Badge variant={record.role === 'admin' ? 'warning' : 'info'}>
+        <StatusBadge variant={record.role === 'admin' ? 'warning' : 'info'}>
           {record.role === 'admin' ? t('users.roles.admin') : t('users.roles.user')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
       key: 'status',
       title: t('users.columns.status'),
       render: (record) => (
-        <Badge variant={record.isEnabled ? 'success' : 'error'} appearance="dot">
+        <StatusBadge variant={record.isEnabled ? 'success' : 'error'} dot>
           {record.isEnabled ? t('users.status.enabled') : t('users.status.disabled')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {
@@ -144,7 +151,7 @@ export default function UserPage() {
           <Button
             type="button"
             size="sm"
-            variant={record.isEnabled ? 'secondary-destructive' : 'secondary'}
+            variant={record.isEnabled ? 'destructive' : 'secondary'}
             onClick={() => setConfirmUser(record)}
           >
             {record.isEnabled ? t('users.actions.disable') : t('users.actions.enable')}
@@ -162,59 +169,65 @@ export default function UserPage() {
         table={userTable}
         rowKey={(record) => record.id}
         toolbar={(
-          <Button type="button" size="sm" variant="primary" icon={<PlusIcon size={14} />} onClick={() => setCreateModalOpen(true)}>
+          <Button type="button" size="sm" onClick={() => setCreateModalOpen(true)}>
+            <Plus className="size-3.5" />
             {t('users.createUser')}
           </Button>
         )}
         filters={(
           <>
             <div className="min-w-44 flex-1">
-              <Input
-                size="sm"
-                label={t('users.columns.username')}
-                value={filters.username || ''}
-                onChange={(event) => {
-                  userTable.resetPage()
-                  setFilters(prev => ({ ...prev, username: event.currentTarget.value || undefined }))
-                }}
-              />
+              <FormField label={t('users.columns.username')}>
+                <Input
+                  value={filters.username || ''}
+                  onChange={(event) => {
+                    userTable.resetPage()
+                    setFilters(prev => ({ ...prev, username: event.currentTarget.value || undefined }))
+                  }}
+                />
+              </FormField>
             </div>
             <div className="min-w-44 flex-1">
-              <Input
-                size="sm"
-                label={t('users.columns.realname')}
-                value={filters.realname || ''}
-                onChange={(event) => {
-                  userTable.resetPage()
-                  setFilters(prev => ({ ...prev, realname: event.currentTarget.value || undefined }))
-                }}
-              />
+              <FormField label={t('users.columns.realname')}>
+                <Input
+                  value={filters.realname || ''}
+                  onChange={(event) => {
+                    userTable.resetPage()
+                    setFilters(prev => ({ ...prev, realname: event.currentTarget.value || undefined }))
+                  }}
+                />
+              </FormField>
             </div>
             <div className="min-w-52 flex-1">
-              <Input
-                size="sm"
-                label={t('users.columns.email')}
-                value={filters.email || ''}
-                onChange={(event) => {
-                  userTable.resetPage()
-                  setFilters(prev => ({ ...prev, email: event.currentTarget.value || undefined }))
-                }}
-              />
+              <FormField label={t('users.columns.email')}>
+                <Input
+                  value={filters.email || ''}
+                  onChange={(event) => {
+                    userTable.resetPage()
+                    setFilters(prev => ({ ...prev, email: event.currentTarget.value || undefined }))
+                  }}
+                />
+              </FormField>
             </div>
             <div className="min-w-28">
-              <Select
-                size="sm"
-                label={t('users.columns.role')}
-                value={filters.role || 'all'}
-                onValueChange={(value) => {
-                  userTable.resetPage()
-                  setFilters(prev => ({ ...prev, role: value === 'all' ? undefined : value as 'admin' | 'user' }))
-                }}
-              >
-                <Select.Option value="all">All</Select.Option>
-                <Select.Option value="admin">{t('users.roles.admin')}</Select.Option>
-                <Select.Option value="user">{t('users.roles.user')}</Select.Option>
-              </Select>
+              <FormField label={t('users.columns.role')}>
+                <Select
+                  value={filters.role || 'all'}
+                  onValueChange={(value) => {
+                    userTable.resetPage()
+                    setFilters(prev => ({ ...prev, role: value === 'all' ? undefined : value as 'admin' | 'user' }))
+                  }}
+                >
+                  <SelectTrigger className="w-full" size="sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="admin">{t('users.roles.admin')}</SelectItem>
+                    <SelectItem value="user">{t('users.roles.user')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
             </div>
           </>
         )}
@@ -227,53 +240,60 @@ export default function UserPage() {
         onOpenChange={setCreateModalOpen}
         onSubmit={handleCreate}
       >
-        <Input
-          label={t('users.form.username')}
-          required
-          minLength={3}
-          pattern="[a-zA-Z0-9_]+"
-          value={createForm.username}
-          placeholder={t('users.form.usernamePlaceholder')}
-          onChange={(event) => setCreateForm(prev => ({ ...prev, username: event.currentTarget.value }))}
-        />
-        <Input
-          label={t('users.form.realname')}
-          required
-          value={createForm.realname}
-          placeholder={t('users.form.realnamePlaceholder')}
-          onChange={(event) => setCreateForm(prev => ({ ...prev, realname: event.currentTarget.value }))}
-        />
-        <Input
-          label={t('users.form.email')}
-          required
-          type="email"
-          value={createForm.email}
-          placeholder={t('users.form.emailPlaceholder')}
-          onChange={(event) => setCreateForm(prev => ({ ...prev, email: event.currentTarget.value }))}
-        />
-        <SensitiveInput
-          label={t('users.form.password')}
-          required
-          minLength={6}
-          value={createForm.password}
-          placeholder={t('users.form.passwordPlaceholder')}
-          onValueChange={(value) => setCreateForm(prev => ({ ...prev, password: value }))}
-        />
-        <Select
-          label={t('users.form.role')}
-          required
-          value={createForm.role}
-          placeholder={t('users.form.rolePlaceholder')}
-          onValueChange={(value) => setCreateForm(prev => ({ ...prev, role: value as 'admin' | 'user' }))}
-        >
-          <Select.Option value="user">{t('users.roles.user')}</Select.Option>
-          <Select.Option value="admin">{t('users.roles.admin')}</Select.Option>
-        </Select>
+        <FormField label={t('users.form.username')} required>
+          <Input
+            required
+            minLength={3}
+            pattern="[a-zA-Z0-9_]+"
+            value={createForm.username}
+            placeholder={t('users.form.usernamePlaceholder')}
+            onChange={(event) => setCreateForm(prev => ({ ...prev, username: event.currentTarget.value }))}
+          />
+        </FormField>
+        <FormField label={t('users.form.realname')} required>
+          <Input
+            required
+            value={createForm.realname}
+            placeholder={t('users.form.realnamePlaceholder')}
+            onChange={(event) => setCreateForm(prev => ({ ...prev, realname: event.currentTarget.value }))}
+          />
+        </FormField>
+        <FormField label={t('users.form.email')} required>
+          <Input
+            required
+            type="email"
+            value={createForm.email}
+            placeholder={t('users.form.emailPlaceholder')}
+            onChange={(event) => setCreateForm(prev => ({ ...prev, email: event.currentTarget.value }))}
+          />
+        </FormField>
+        <FormField label={t('users.form.password')} required>
+          <PasswordInput
+            required
+            minLength={6}
+            value={createForm.password}
+            placeholder={t('users.form.passwordPlaceholder')}
+            onChange={(event) => setCreateForm(prev => ({ ...prev, password: event.currentTarget.value }))}
+          />
+        </FormField>
+        <FormField label={t('users.form.role')} required>
+          <Select
+            value={createForm.role}
+            onValueChange={(value) => setCreateForm(prev => ({ ...prev, role: value as 'admin' | 'user' }))}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder={t('users.form.rolePlaceholder')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="user">{t('users.roles.user')}</SelectItem>
+              <SelectItem value="admin">{t('users.roles.admin')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FormField>
       </DataFormDialog>
 
       <AppDialog
         open={!!confirmUser}
-        role="alertdialog"
         title={confirmUser?.isEnabled ? t('users.confirm.disableTitle') : t('users.confirm.enableTitle')}
         description={confirmUser?.isEnabled ? t('users.confirm.disableDescription') : t('users.confirm.enableDescription')}
         confirmText={confirmUser?.isEnabled ? t('users.actions.disable') : t('users.actions.enable')}

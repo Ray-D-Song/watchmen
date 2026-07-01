@@ -15,22 +15,22 @@ import { $setBlocksType } from '@lexical/selection'
 import { $createListNode, $createListItemNode, ListNode, ListItemNode } from '@lexical/list'
 import { LinkNode } from '@lexical/link'
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html'
-import { Button } from '@cloudflare/kumo/components/button'
+import { Button } from '@/components/ui/button'
 import {
-  ArrowCounterClockwiseIcon,
-  ArrowClockwiseIcon,
-  ListBulletsIcon,
-  ListNumbersIcon,
-  LinkIcon,
-  QuotesIcon,
-  TextBIcon,
-  TextHOneIcon,
-  TextHThreeIcon,
-  TextHTwoIcon,
-  TextItalicIcon,
-  TextStrikethroughIcon,
-  TextUnderlineIcon,
-} from '@phosphor-icons/react'
+  Bold,
+  Heading1,
+  Heading2,
+  Heading3,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Underline,
+  Undo2,
+} from 'lucide-react'
 
 interface LexicalEditorProps {
   value: string
@@ -50,13 +50,13 @@ const theme = {
     h2: 'text-xl font-bold mb-2',
     h3: 'text-lg font-bold mb-2',
   },
-  quote: 'border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic bg-gray-50 dark:bg-gray-800 py-2',
+  quote: 'border-l-4 border-border pl-4 italic bg-muted/40 py-2',
   list: {
     ul: 'list-disc ml-4',
     ol: 'list-decimal ml-4',
     listitem: 'mb-1',
   },
-  link: 'text-blue-500 dark:text-blue-400 underline cursor-pointer hover:text-blue-700 dark:hover:text-blue-300',
+  link: 'text-primary underline cursor-pointer hover:text-primary/80',
 }
 
 function ToolbarPlugin() {
@@ -118,120 +118,55 @@ function ToolbarPlugin() {
   }, [editor])
 
   return (
-    <div className="flex flex-wrap gap-0.5 px-3 py-2 border-b border-b-solid border-gray-200 dark:border-gray-700">
-      <Button
-        onClick={() => formatText('bold')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextBIcon size={14} />}
-        aria-label="Bold"
-      />
-      <Button
-        onClick={() => formatText('italic')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextItalicIcon size={14} />}
-        aria-label="Italic"
-      />
-      <Button
-        onClick={() => formatText('underline')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextUnderlineIcon size={14} />}
-        aria-label="Underline"
-      />
-      <Button
-        onClick={() => formatText('strikethrough')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextStrikethroughIcon size={14} />}
-        aria-label="Strikethrough"
-      />
+    <div className="flex flex-wrap gap-0.5 border-b border-border px-3 py-2">
+      <Button onClick={() => formatText('bold')} variant="ghost" size="icon-sm" aria-label="Bold">
+        <Bold className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatText('italic')} variant="ghost" size="icon-sm" aria-label="Italic">
+        <Italic className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatText('underline')} variant="ghost" size="icon-sm" aria-label="Underline">
+        <Underline className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatText('strikethrough')} variant="ghost" size="icon-sm" aria-label="Strikethrough">
+        <Strikethrough className="size-3.5" />
+      </Button>
 
-      <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 mx-2 self-center" />
+      <div className="mx-2 h-4 w-px self-center bg-border" />
 
-      <Button
-        onClick={() => formatHeading('h1')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextHOneIcon size={14} />}
-        aria-label="Heading 1"
-      />
-      <Button
-        onClick={() => formatHeading('h2')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextHTwoIcon size={14} />}
-        aria-label="Heading 2"
-      />
-      <Button
-        onClick={() => formatHeading('h3')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<TextHThreeIcon size={14} />}
-        aria-label="Heading 3"
-      />
+      <Button onClick={() => formatHeading('h1')} variant="ghost" size="icon-sm" aria-label="Heading 1">
+        <Heading1 className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatHeading('h2')} variant="ghost" size="icon-sm" aria-label="Heading 2">
+        <Heading2 className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatHeading('h3')} variant="ghost" size="icon-sm" aria-label="Heading 3">
+        <Heading3 className="size-3.5" />
+      </Button>
 
-      <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 mx-2 self-center" />
+      <div className="mx-2 h-4 w-px self-center bg-border" />
 
-      <Button
-        onClick={() => formatQuote()}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<QuotesIcon size={14} />}
-        aria-label="Quote"
-      />
-      <Button
-        onClick={() => formatList('bullet')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<ListBulletsIcon size={14} />}
-        aria-label="Bullet list"
-      />
-      <Button
-        onClick={() => formatList('number')}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<ListNumbersIcon size={14} />}
-        aria-label="Numbered list"
-      />
-      <Button
-        onClick={insertLink}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<LinkIcon size={14} />}
-        aria-label="Insert link"
-      />
+      <Button onClick={() => formatQuote()} variant="ghost" size="icon-sm" aria-label="Quote">
+        <Quote className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatList('bullet')} variant="ghost" size="icon-sm" aria-label="Bullet list">
+        <List className="size-3.5" />
+      </Button>
+      <Button onClick={() => formatList('number')} variant="ghost" size="icon-sm" aria-label="Numbered list">
+        <ListOrdered className="size-3.5" />
+      </Button>
+      <Button onClick={insertLink} variant="ghost" size="icon-sm" aria-label="Insert link">
+        <Link className="size-3.5" />
+      </Button>
 
-      <div className="w-px h-4 bg-gray-300 dark:bg-gray-600 mx-2 self-center" />
+      <div className="mx-2 h-4 w-px self-center bg-border" />
 
-      <Button
-        onClick={undo}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<ArrowCounterClockwiseIcon size={14} />}
-        aria-label="Undo"
-      />
-      <Button
-        onClick={redo}
-        variant="ghost"
-        size="sm"
-        shape="square"
-        icon={<ArrowClockwiseIcon size={14} />}
-        aria-label="Redo"
-      />
+      <Button onClick={undo} variant="ghost" size="icon-sm" aria-label="Undo">
+        <Undo2 className="size-3.5" />
+      </Button>
+      <Button onClick={redo} variant="ghost" size="icon-sm" aria-label="Redo">
+        <Redo2 className="size-3.5" />
+      </Button>
     </div>
   )
 }
@@ -289,7 +224,7 @@ export default function LexicalEditor({
 }: LexicalEditorProps) {
   return (
     <div
-      className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm bg-white dark:bg-[#1F1F1F]"
+      className="overflow-hidden rounded-lg border border-border bg-background shadow-sm"
       data-editor-container
     >
       <LexicalComposer initialConfig={initialConfig}>
@@ -298,8 +233,8 @@ export default function LexicalEditor({
           <RichTextPlugin
             contentEditable={
               <ContentEditable
-                className="min-h-32 px-4 focus:outline-none dark:text-white"
-                style={{ caretColor: '#000' }}
+                className="min-h-32 px-4 focus:outline-none"
+                style={{ caretColor: 'currentColor' }}
                 spellcheck={false}
                 autoCorrect="off"
                 autoCapitalize="off"

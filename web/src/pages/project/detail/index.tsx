@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@cloudflare/kumo/components/badge'
-import { Button } from '@cloudflare/kumo/components/button'
-import { Empty } from '@cloudflare/kumo/components/empty'
-import { LayerCard } from '@cloudflare/kumo/components/layer-card'
-import { Loader } from '@cloudflare/kumo/components/loader'
-import { Tabs } from '@cloudflare/kumo/components/tabs'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
+import { Spinner } from '@/components/ui/spinner'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useLocation } from 'preact-iso'
 import { useNavigate } from '@/hooks/use-navigate'
 import { projectsService, type Project } from '@/services/projects'
@@ -73,21 +77,27 @@ export default function ProjectDetailPage() {
   if (loading) {
     return (
       <div className="flex min-h-72 items-center justify-center">
-        <Loader size="lg" aria-label={t('projects.detail.loading')} />
+        <Spinner className="size-8" aria-label={t('projects.detail.loading')} />
       </div>
     )
   }
 
   if (error || !project) {
     return (
-      <LayerCard className="p-6">
-        <Empty title={error ?? t('projects.detail.notFound')} />
-        <div className="mt-4 flex justify-center">
-          <Button type="button" variant="primary" onClick={() => navigate('/project')}>
-            {t('projects.detail.backToList')}
-          </Button>
-        </div>
-      </LayerCard>
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>{error ?? t('projects.detail.notFound')}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+          <div className="flex justify-center">
+            <Button type="button" onClick={() => navigate('/project')}>
+              {t('projects.detail.backToList')}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     )
   }
 
@@ -96,38 +106,45 @@ export default function ProjectDetailPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-xl font-semibold text-kumo-default">{project.name}</h1>
-            <Badge variant={project.status === 1 ? 'success' : 'error'} appearance="dot">
+            <h1 className="truncate text-xl font-semibold">{project.name}</h1>
+            <StatusBadge variant={project.status === 1 ? 'success' : 'error'} dot>
               {project.status === 1 ? t('projects.status.enabled') : t('projects.status.disabled')}
-            </Badge>
+            </StatusBadge>
           </div>
           {project.description && (
-            <p className="max-w-3xl text-sm text-kumo-subtle">{project.description}</p>
+            <p className="max-w-3xl text-sm text-muted-foreground">{project.description}</p>
           )}
         </div>
-        <Button type="button" size="sm" onClick={() => navigate('/project')}>
+        <Button type="button" size="sm" variant="outline" onClick={() => navigate('/project')}>
           {t('projects.detail.backToList')}
         </Button>
       </div>
 
-      <Tabs
-        variant="underline"
-        value={activeTab}
-        onValueChange={(value) => setActiveTab(value as ProjectDetailTab)}
-        tabs={tabs}
-      />
-
-      {activeTab === 'keys' && (
-        <ProjectKeyTable projectId={project.id} />
-      )}
-      {activeTab === 'data' && (
-        <ProjectDataTable projectId={project.id} />
-      )}
-      {activeTab === 'settings' && (
-        <LayerCard className="min-h-80 p-6">
-          <Placeholder title={t('projects.detail.tabs.settings')} description={t('projects.detail.placeholders.settings')} />
-        </LayerCard>
-      )}
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ProjectDetailTab)}>
+        <TabsList variant="line">
+          {tabs.map(tab => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="keys">
+          <ProjectKeyTable projectId={project.id} />
+        </TabsContent>
+        <TabsContent value="data">
+          <ProjectDataTable projectId={project.id} />
+        </TabsContent>
+        <TabsContent value="settings">
+          <Card className="min-h-80">
+            <CardContent className="pt-6">
+              <Placeholder
+                title={t('projects.detail.tabs.settings')}
+                description={t('projects.detail.placeholders.settings')}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
@@ -135,8 +152,8 @@ export default function ProjectDetailPage() {
 function Placeholder({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex min-h-64 flex-col items-center justify-center gap-2 text-center">
-      <h2 className="text-base font-semibold text-kumo-default">{title}</h2>
-      <p className="text-sm text-kumo-subtle">{description}</p>
+      <h2 className="text-base font-semibold">{title}</h2>
+      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   )
 }

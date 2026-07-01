@@ -1,7 +1,7 @@
 import { type ErrorInfo, type ReactNode } from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-import { Button } from '@cloudflare/kumo/components/button'
-import { LayerCard } from '@cloudflare/kumo/components/layer-card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { useTranslation } from 'react-i18next'
 
 function formatError(error: unknown) {
@@ -14,37 +14,37 @@ function GlobalErrorFallback({ error }: FallbackProps) {
   const isDev = import.meta.env.DEV
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-kumo-base p-6">
-      <LayerCard className="w-full max-w-2xl p-6">
-        <div className="space-y-5 text-center">
+    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+      <Card className="w-full max-w-2xl">
+        <CardContent className="space-y-5 pt-6 text-center">
           <div className="space-y-2">
-            <div className="text-5xl font-semibold text-kumo-danger">500</div>
-            <h1 className="text-2xl font-semibold text-kumo-default">{t('error.global.title')}</h1>
-            <p className="text-kumo-subtle">{t('error.global.subtitle')}</p>
+            <div className="text-5xl font-semibold text-destructive">500</div>
+            <h1 className="text-2xl font-semibold">{t('error.global.title')}</h1>
+            <p className="text-muted-foreground">{t('error.global.subtitle')}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" variant="primary" onClick={() => window.location.reload()}>
+            <Button type="button" onClick={() => window.location.reload()}>
               {t('error.global.reload')}
             </Button>
-            <Button type="button" onClick={() => { window.location.href = '/home' }}>
+            <Button type="button" variant="outline" onClick={() => { window.location.href = '/home' }}>
               {t('error.global.goHome')}
             </Button>
           </div>
-          {isDev && (
-            <div className="space-y-3 rounded-lg border border-kumo-danger/30 bg-kumo-danger/5 p-4 text-left">
+          {isDev ? (
+            <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-left">
               <div>
-                <div className="text-sm font-semibold text-kumo-danger">Error Message</div>
-                <code className="text-sm text-kumo-danger">{normalizedError.message}</code>
+                <div className="text-sm font-semibold text-destructive">Error Message</div>
+                <code className="text-sm text-destructive">{normalizedError.message}</code>
               </div>
-              {normalizedError.stack && (
-                <pre className="max-h-48 overflow-auto rounded bg-kumo-base p-3 text-xs text-kumo-default">
+              {normalizedError.stack ? (
+                <pre className="max-h-48 overflow-auto rounded bg-background p-3 text-xs">
                   {normalizedError.stack}
                 </pre>
-              )}
+              ) : null}
             </div>
-          )}
-        </div>
-      </LayerCard>
+          ) : null}
+        </CardContent>
+      </Card>
     </div>
   )
 }

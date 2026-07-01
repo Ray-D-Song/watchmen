@@ -1,5 +1,5 @@
-import { Button } from '@cloudflare/kumo/components/button'
-import { MoonIcon, SunIcon } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/contexts/theme-context'
 
 export default function ThemeSwitcher() {
@@ -8,12 +8,12 @@ export default function ThemeSwitcher() {
   return (
     <Button
       type="button"
-      size="sm"
-      shape="square"
-      variant="secondary"
+      size="icon-sm"
+      variant="outline"
       onClick={toggleTheme}
-      icon={theme === 'light' ? <MoonIcon size={16} /> : <SunIcon size={16} />}
       aria-label="Toggle theme"
-    />
+    >
+      {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+    </Button>
   )
 }

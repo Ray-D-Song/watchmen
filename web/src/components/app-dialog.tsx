@@ -1,6 +1,13 @@
-import { Dialog } from '@cloudflare/kumo/components/dialog'
-import { Button } from '@cloudflare/kumo/components/button'
-import type { ButtonProps } from '@cloudflare/kumo/components/button'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Spinner } from '@/components/ui/spinner'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,8 +20,6 @@ export interface AppDialogProps {
   cancelText?: ReactNode
   confirmVariant?: 'primary' | 'destructive'
   loading?: boolean
-  size?: 'sm' | 'base' | 'lg' | 'xl'
-  role?: 'dialog' | 'alertdialog'
   onOpenChange: (open: boolean) => void
   onConfirm?: () => void
 }
@@ -28,8 +33,6 @@ export function AppDialog({
   cancelText,
   confirmVariant = 'primary',
   loading,
-  size = 'base',
-  role = 'dialog',
   onOpenChange,
   onConfirm,
 }: AppDialogProps) {
@@ -37,42 +40,30 @@ export function AppDialog({
   const resolvedCancelText = cancelText ?? t('common.cancel')
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} role={role}>
-      <Dialog size={size} className="w-[calc(100vw-2rem)] max-w-2xl p-6">
-        <div className="space-y-5">
-          <div className="space-y-1">
-            <Dialog.Title>{title}</Dialog.Title>
-            {description && (
-              <Dialog.Description>{description}</Dialog.Description>
-            )}
-          </div>
-          {children}
-          {(confirmText || onConfirm) && (
-            <div className="flex justify-end gap-2">
-              <Dialog.Close
-                render={(props) => {
-                  const closeProps = props as unknown as ButtonProps
-
-                  return (
-                    <Button {...closeProps} type="button" variant="secondary">
-                      {resolvedCancelText}
-                    </Button>
-                  )
-                }}
-              />
-              <Button
-                type="button"
-                variant={confirmVariant}
-                loading={loading}
-                disabled={loading}
-                onClick={onConfirm}
-              >
-                {confirmText}
-              </Button>
-            </div>
-          )}
-        </div>
-      </Dialog>
-    </Dialog.Root>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl" showCloseButton={!loading}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : null}
+        </DialogHeader>
+        {children}
+        {(confirmText || onConfirm) && (
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={loading} onClick={() => onOpenChange(false)}>
+              {resolvedCancelText}
+            </Button>
+            <Button
+              type="button"
+              variant={confirmVariant === 'destructive' ? 'destructive' : 'default'}
+              disabled={loading}
+              onClick={onConfirm}
+            >
+              {loading ? <Spinner className="mr-2" /> : null}
+              {confirmText}
+            </Button>
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }

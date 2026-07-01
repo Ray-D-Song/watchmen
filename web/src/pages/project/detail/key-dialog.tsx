@@ -1,6 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { Input, Textarea } from '@cloudflare/kumo/components/input'
-import { Select } from '@cloudflare/kumo/components/select'
+import { FormField } from '@/components/ui/form-field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { AppDialog } from '@/components/app-dialog'
 import { DataFormDialog } from '@/components/data-form-dialog'
 import type { ProjectKey } from '@/services/projects'
@@ -48,32 +56,41 @@ export function ProjectKeyDialogs({
 
   const renderKeyForm = (showStatus: boolean) => (
     <>
-      <Input
-        label={t('projects.detail.keys.form.name')}
-        required
-        maxLength={100}
-        value={formState.name}
-        placeholder={t('projects.detail.keys.form.namePlaceholder')}
-        onChange={(event) => setFormState(prev => ({ ...prev, name: event.currentTarget.value }))}
-      />
-      <Textarea
-        label={t('projects.detail.keys.form.description')}
-        rows={3}
-        maxLength={500}
-        value={formState.description}
-        placeholder={t('projects.detail.keys.form.descriptionPlaceholder')}
-        onChange={(event) => setFormState(prev => ({ ...prev, description: event.currentTarget.value }))}
-      />
+      <FormField label={t('projects.detail.keys.form.name')} required>
+        <Input
+          required
+          maxLength={100}
+          value={formState.name}
+          placeholder={t('projects.detail.keys.form.namePlaceholder')}
+          onChange={(event) => setFormState(prev => ({ ...prev, name: event.currentTarget.value }))}
+        />
+      </FormField>
+      <FormField label={t('projects.detail.keys.form.description')}>
+        <Textarea
+          rows={3}
+          maxLength={500}
+          value={formState.description}
+          placeholder={t('projects.detail.keys.form.descriptionPlaceholder')}
+          onChange={(event) => setFormState(prev => ({ ...prev, description: event.currentTarget.value }))}
+        />
+      </FormField>
       {showStatus && (
-        <Select
-          label={t('projects.detail.keys.form.status')}
-          value={String(formState.status)}
-          onValueChange={(value) => setFormState(prev => ({ ...prev, status: Number(value) }))}
-          renderValue={(value) => String(value) === '1' ? t('projects.status.enabled') : t('projects.status.disabled')}
-        >
-          <Select.Option value="1">{t('projects.status.enabled')}</Select.Option>
-          <Select.Option value="0">{t('projects.status.disabled')}</Select.Option>
-        </Select>
+        <FormField label={t('projects.detail.keys.form.status')}>
+          <Select
+            value={String(formState.status)}
+            onValueChange={(value) => setFormState(prev => ({ ...prev, status: Number(value) }))}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue>
+                {String(formState.status) === '1' ? t('projects.status.enabled') : t('projects.status.disabled')}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">{t('projects.status.enabled')}</SelectItem>
+              <SelectItem value="0">{t('projects.status.disabled')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FormField>
       )}
     </>
   )
@@ -102,7 +119,6 @@ export function ProjectKeyDialogs({
 
       <AppDialog
         open={!!deletingKey}
-        role="alertdialog"
         title={t('projects.detail.keys.deleteTitle')}
         description={t('projects.detail.keys.deleteDescription')}
         confirmText={t('projects.actions.delete')}

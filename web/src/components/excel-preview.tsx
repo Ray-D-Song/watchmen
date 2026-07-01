@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Banner } from '@cloudflare/kumo/components/banner'
-import { Button } from '@cloudflare/kumo/components/button'
-import { Loader } from '@cloudflare/kumo/components/loader'
-import { Table } from '@cloudflare/kumo/components/table'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import * as XLSX from 'xlsx'
 import GLOBAL_CONFIG from '@/config'
 
@@ -125,19 +132,29 @@ export default function ExcelPreview({ fileId }: ExcelPreviewProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-96 items-center justify-center gap-3 text-kumo-subtle">
-        <Loader size="lg" aria-label="Loading Excel file" />
+      <div className="flex min-h-96 items-center justify-center gap-3 text-muted-foreground">
+        <Spinner className="size-8" aria-label="Loading Excel file" />
         <span>Loading Excel file...</span>
       </div>
     )
   }
 
   if (error) {
-    return <Banner variant="error" title="Preview Failed" description={error} />
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Preview Failed</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )
   }
 
   if (sheets.length === 0) {
-    return <Banner title="File is empty" description="This Excel file contains no data" />
+    return (
+      <Alert>
+        <AlertTitle>File is empty</AlertTitle>
+        <AlertDescription>This Excel file contains no data</AlertDescription>
+      </Alert>
+    )
   }
 
   const currentSheet = sheets[activeSheetIndex]
@@ -151,7 +168,7 @@ export default function ExcelPreview({ fileId }: ExcelPreviewProps) {
               key={sheet.name}
               type="button"
               size="sm"
-              variant={index === activeSheetIndex ? 'primary' : 'secondary'}
+              variant={index === activeSheetIndex ? 'default' : 'outline'}
               onClick={() => setActiveSheetIndex(index)}
             >
               {sheet.name}
@@ -160,30 +177,30 @@ export default function ExcelPreview({ fileId }: ExcelPreviewProps) {
         </div>
       )}
 
-      <div className="max-h-[600px] overflow-auto rounded-lg border border-kumo-line">
+      <div className="max-h-[600px] overflow-auto rounded-lg border border-border">
         <Table className="min-w-max">
-          <Table.Header sticky>
-            <Table.Row>
+          <TableHeader className="sticky top-0 bg-background">
+            <TableRow>
               {currentSheet.columns.map(column => (
-                <Table.Head key={column.key}>{column.title}</Table.Head>
+                <TableHead key={column.key}>{column.title}</TableHead>
               ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {currentSheet.data.slice(0, 500).map(row => (
-              <Table.Row key={row.key}>
+              <TableRow key={row.key}>
                 {currentSheet.columns.map(column => (
-                  <Table.Cell key={column.key}>
+                  <TableCell key={column.key}>
                     {String(row[column.dataIndex] || '')}
-                  </Table.Cell>
+                  </TableCell>
                 ))}
-              </Table.Row>
+              </TableRow>
             ))}
-          </Table.Body>
+          </TableBody>
         </Table>
       </div>
       {currentSheet.data.length > 500 && (
-        <p className="text-sm text-kumo-subtle">Showing first 500 rows of {currentSheet.data.length}.</p>
+        <p className="text-sm text-muted-foreground">Showing first 500 rows of {currentSheet.data.length}.</p>
       )}
     </div>
   )
