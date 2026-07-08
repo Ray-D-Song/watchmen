@@ -1,6 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
+import { useEffect, type ComponentType, type ReactNode } from 'react'
 import { Route, Router, useLocation } from 'preact-iso'
 import type { LucideIcon } from 'lucide-react'
+import MainLayout from '@/components/main-layout'
+import PageErrorBoundary from '@/components/page-error-boundary'
+import GuardRoute, { AuthGuard } from '@/components/guard-route'
 
 type NavIcon = LucideIcon
 
